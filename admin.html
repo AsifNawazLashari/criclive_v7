@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>CricLive — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+[data-theme="dark"]{--bg:#0a0e1a;--bg2:#0d1221;--surface:#111827;--card:#161f32;--card2:#1c2840;--text:#eef2ff;--text2:#b0bad0;--muted:#6b7a99;--border:rgba(255,255,255,0.08);--accent:#00e576;--accent2:#ffb020;--accent3:#4da3ff;--danger:#ff4060;--gold:#ffd700;--purple:#a855f7;--neu-dark:rgba(0,0,0,0.45);--neu-light:rgba(255,255,255,0.04);--shadow:0 8px 32px rgba(0,0,0,0.45);--input-bg:#1a2540;--header-bg:linear-gradient(135deg,#111f35,#0d1829)}
+[data-theme="light"]{--bg:#f0f4f8;--bg2:#e8edf5;--surface:#fff;--card:#fff;--card2:#edf1f7;--text:#1a2340;--text2:#4a5878;--muted:#8a9ab8;--border:rgba(0,0,0,0.1);--accent:#009e50;--accent2:#e08800;--accent3:#2a7adf;--danger:#e02040;--gold:#b8860b;--purple:#7c3aed;--neu-dark:rgba(0,0,0,0.1);--neu-light:rgba(255,255,255,0.9);--shadow:0 8px 32px rgba(0,0,0,0.12);--input-bg:#f5f8ff;--header-bg:linear-gradient(135deg,#1a2340,#243060)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100dvh}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.6)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sheetUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* LOGIN SCREEN */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:24px;background:radial-gradient(ellipse at 50% 0%,rgba(0,229,118,0.08) 0%,transparent 60%),var(--bg)}
+.login-card{width:100%;max-width:360px;background:var(--card);border:1.5px solid rgba(0,229,118,0.15);border-radius:24px;padding:32px 28px;box-shadow:0 24px 60px rgba(0,0,0,0.5)}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-mark{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 12px;box-shadow:0 8px 24px rgba(0,229,118,0.3)}
+.login-title{font-family:'Bebas Neue';font-size:28px;letter-spacing:3px;color:var(--text)}
+.login-sub{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;letter-spacing:1px}
+.lg-fg{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.lg-fg label{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.lg-fg input{background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'Nunito';font-size:15px;font-weight:600;outline:none;width:100%;transition:border-color .2s}
+.lg-fg input:focus{border-color:var(--accent)}
+.login-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),#00c060);border:none;border-radius:12px;color:#000;font-family:'Nunito';font-size:15px;font-weight:900;cursor:pointer;letter-spacing:.5px;transition:all .2s;margin-top:4px}
+.login-btn:active{transform:scale(.97)}
+.login-error{background:rgba(255,64,96,0.1);border:1px solid rgba(255,64,96,0.3);border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;color:var(--danger);text-align:center;margin-bottom:14px;display:none}
+
+/* MAIN ADMIN LAYOUT */
+.admin-wrap{display:none;flex-direction:column;min-height:100dvh}
+.admin-header{background:var(--header-bg);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.admin-logo{font-family:'Bebas Neue';font-size:22px;letter-spacing:3px;color:#fff;display:flex;align-items:center;gap:8px}
+.admin-badge{background:rgba(255,64,96,0.2);border:1px solid rgba(255,64,96,0.4);border-radius:20px;padding:3px 10px;font-size:9px;font-weight:800;color:#ff4060;letter-spacing:1.5px}
+.admin-user{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(255,255,255,0.6);font-weight:700}
+.logout-btn{padding:7px 14px;border-radius:20px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);font-family:'Nunito';font-size:11px;font-weight:800;cursor:pointer}
+
+/* TABS */
+.admin-tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--border);background:var(--surface);-webkit-overflow-scrolling:touch}
+.admin-tabs::-webkit-scrollbar{display:none}
+.admin-tab{flex-shrink:0;padding:12px 16px;border:none;border-bottom:2.5px solid transparent;background:none;color:var(--muted);font-family:'Nunito';font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:all .15s}
+.admin-tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+
+.admin-body{padding:16px;max-width:600px;margin:0 auto;width:100%;padding-bottom:40px}
+
+/* CARDS */
+.a-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:5px 5px 12px var(--neu-dark),-4px -4px 10px var(--neu-light);animation:fadeIn .3s ease}
+.a-card-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.a-card-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.a-card-title{font-family:'Bebas Neue';font-size:18px;letter-spacing:1.5px;flex:1}
+.a-card-count{font-family:'JetBrains Mono';font-size:20px;font-weight:700;color:var(--accent)}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat-tile{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center}
+.stat-num{font-family:'JetBrains Mono';font-size:26px;font-weight:700;color:var(--accent);line-height:1}
+.stat-lbl{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:4px}
+
+/* TABLE */
+.a-table{width:100%;border-collapse:collapse;font-size:12px}
+.a-table th{padding:8px 10px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:1px solid var(--border);text-align:left}
+.a-table td{padding:10px 10px;border-bottom:1px solid rgba(128,128,128,0.07);vertical-align:middle}
+.a-table tr:last-child td{border-bottom:none}
+.a-table tr:hover td{background:rgba(255,255,255,0.02)}
+
+/* ROLE BADGES */
+.role-badge{padding:2px 8px;border-radius:20px;font-size:9px;font-weight:800;letter-spacing:.5px}
+.role-admin{background:rgba(255,64,96,0.15);color:var(--danger);border:1px solid rgba(255,64,96,0.3)}
+.role-captain{background:rgba(0,229,118,0.12);color:var(--accent);border:1px solid rgba(0,229,118,0.25)}
+.role-organizer{background:rgba(255,176,32,0.12);color:var(--accent2);border:1px solid rgba(255,176,32,0.25)}
+.role-scorer{background:rgba(77,163,255,0.12);color:var(--accent3);border:1px solid rgba(77,163,255,0.25)}
+.role-player{background:rgba(168,85,247,0.1);color:var(--purple);border:1px solid rgba(168,85,247,0.2)}
+
+/* FORMS */
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.fg label{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.fg input,.fg select,.fg textarea{background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:'Nunito';font-size:14px;font-weight:600;outline:none;width:100%;transition:border-color .2s}
+.fg input:focus,.fg select:focus{border-color:var(--accent)}
+.action-row{display:flex;gap:8px;margin-top:8px}
+.action-row button{flex:1;padding:11px;border-radius:12px;border:none;font-family:'Nunito';font-size:13px;font-weight:800;cursor:pointer;transition:all .18s}
+.btn-green{background:rgba(0,229,118,0.15);color:var(--accent);border:1px solid rgba(0,229,118,0.3)!important}
+.btn-red{background:rgba(255,64,96,0.12);color:var(--danger);border:1px solid rgba(255,64,96,0.25)!important}
+.btn-blue{background:rgba(77,163,255,0.12);color:var(--accent3);border:1px solid rgba(77,163,255,0.25)!important}
+.btn-grey{background:var(--card2);color:var(--muted);border:1px solid var(--border)!important}
+button:active{transform:scale(.96)}
+
+/* LIVE MATCH MONITOR */
+.match-monitor{background:var(--card);border:1.5px solid rgba(255,64,96,0.25);border-radius:16px;padding:14px;margin-bottom:12px}
+.mm-live{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.mm-dot{width:8px;height:8px;border-radius:50%;background:#ff4060;animation:livePulse 1.3s infinite}
+.mm-label{font-size:10px;font-weight:800;letter-spacing:2px;color:#ff4060}
+.mm-teams{display:flex;align-items:center;gap:8px;text-align:center}
+.mm-team{flex:1}
+.mm-flag{font-size:26px}
+.mm-name{font-family:'Bebas Neue';font-size:16px;letter-spacing:1px;color:var(--text2)}
+.mm-score{font-family:'JetBrains Mono';font-size:20px;font-weight:700;color:var(--accent)}
+.mm-vs{min-width:30px;font-family:'Bebas Neue';font-size:14px;color:var(--muted)}
+
+/* SECTION LABEL */
+.s-section{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:16px 0 10px;display:flex;align-items:center;gap:8px}
+.s-section::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ALERT */
+.alert{padding:11px 14px;border-radius:12px;font-size:12px;font-weight:700;margin-bottom:12px;display:none}
+.alert.success{background:rgba(0,229,118,0.1);border:1px solid rgba(0,229,118,0.3);color:var(--accent)}
+.alert.error{background:rgba(255,64,96,0.1);border:1px solid rgba(255,64,96,0.3);color:var(--danger)}
+.alert.show{display:block}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.7);backdrop-filter:blur(12px);display:none;align-items:flex-end;justify-content:center}
+.modal-bg.open{display:flex}
+.modal-sheet{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-width:480px;padding:20px 22px 36px;animation:sheetUp .32s cubic-bezier(.34,1.2,.64,1);max-height:90dvh;overflow-y:auto}
+.modal-handle{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 18px}
+
+/* PANE */
+.tab-pane{display:none}.tab-pane.on{display:block}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:32px 16px;color:var(--muted);font-size:13px;font-weight:600;line-height:1.7}
+
+/* SCORER CARD */
+.scorer-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.sc-avatar{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.sc-info{flex:1;min-width:0}
+.sc-name{font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-meta{font-size:10px;color:var(--muted);font-weight:600;margin-top:1px}
+.sc-actions{display:flex;gap:5px}
+.sc-btn{padding:5px 12px;border-radius:8px;border:none;font-family:'Nunito';font-size:11px;font-weight:800;cursor:pointer}
+.sc-btn.edit{background:rgba(77,163,255,0.12);color:var(--accent3);border:1px solid rgba(77,163,255,0.25)!important}
+.sc-btn.del{background:rgba(255,64,96,0.08);color:var(--danger);border:1px solid rgba(255,64,96,0.2)!important}
+
+/* MULTI MATCH VIEW */
+.multi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media(min-width:480px){.multi-grid{grid-template-columns:repeat(3,1fr)}}
+.mini-match{background:var(--card2);border:1.5px solid var(--border);border-radius:14px;padding:12px 10px;text-align:center;position:relative;overflow:hidden}
+.mini-match.live-card{border-color:rgba(255,64,96,0.4);background:rgba(255,64,96,0.04)}
+.mini-live-badge{position:absolute;top:7px;right:7px;background:rgba(255,64,96,0.15);border:1px solid rgba(255,64,96,0.3);border-radius:20px;padding:2px 7px;font-size:8px;font-weight:800;color:#ff4060;letter-spacing:1px;display:flex;align-items:center;gap:3px}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN SCREEN ══ -->
+<div class="login-wrap" id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-mark">🏏</div>
+      <div class="login-title">CRICLIVE</div>
+      <div class="login-sub">ADMIN DASHBOARD</div>
+    </div>
+    <div class="login-error" id="login-error">❌ Invalid username or password</div>
+    <div class="lg-fg">
+      <label>Admin Username</label>
+      <input type="text" id="login-user" placeholder="Enter username" autocomplete="username">
+    </div>
+    <div class="lg-fg">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">🔐 Login to Admin</button>
+    <div style="margin-top:14px;text-align:center;font-size:11px;color:var(--muted)">Only authorized administrators can access this dashboard</div>
+    <div style="margin-top:16px;text-align:center">
+      <a href="index.html" style="font-size:11px;color:var(--accent3);text-decoration:none;font-weight:700">← Back to CricLive</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADMIN DASHBOARD ══ -->
+<div class="admin-wrap" id="admin-wrap">
+  <div class="admin-header">
+    <span style="font-size:22px">🏏</span>
+    <div class="admin-logo">CricLive <span class="admin-badge">ADMIN</span></div>
+    <div class="admin-user">
+      <span id="admin-username-display">@asiflashari</span>
+      <button onclick="toggleAdminTheme()" style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;color:var(--text);font-size:14px;cursor:pointer" id="admin-theme-btn" title="Toggle theme">🌙</button>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="admin-tabs">
+    <button class="admin-tab on" onclick="switchTab('overview',this)">📊 Overview</button>
+    <button class="admin-tab" onclick="switchTab('live',this)">🔴 Live Matches</button>
+    <button class="admin-tab" onclick="switchTab('captains',this)">👑 Captains</button>
+    <button class="admin-tab" onclick="switchTab('scorers',this)">🖊 Scorers</button>
+    <button class="admin-tab" onclick="switchTab('organizers',this)">🏆 Organizers</button>
+    <button class="admin-tab" onclick="switchTab('events',this)">📅 Events</button>
+    <button class="admin-tab" onclick="switchTab('teams',this)">👥 Teams</button>
+    <button class="admin-tab" onclick="switchTab('settings',this)">⚙️ Settings</button>
+  </div>
+
+  <div class="admin-body">
+    <div class="alert success" id="admin-alert-success">✅ Action completed successfully</div>
+    <div class="alert error" id="admin-alert-error">❌ An error occurred</div>
+
+    <!-- ══ OVERVIEW TAB ══ -->
+    <div class="tab-pane on" id="tab-overview">
+      <div class="stats-row">
+        <div class="stat-tile">
+          <div class="stat-num" id="stat-captains">0</div>
+          <div class="stat-lbl">Captains</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num" id="stat-teams">0</div>
+          <div class="stat-lbl">Teams</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num" id="stat-events">0</div>
+          <div class="stat-lbl">Events</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num" id="stat-scorers">0</div>
+          <div class="stat-lbl">Scorers</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num" id="stat-organizers">0</div>
+          <div class="stat-lbl">Organizers</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num" id="stat-live">0</div>
+          <div class="stat-lbl">Live Now</div>
+        </div>
+      </div>
+
+      <div class="a-card">
+        <div class="a-card-hdr">
+          <div class="a-card-icon" style="background:rgba(255,64,96,0.12)">🔴</div>
+          <div class="a-card-title">Live Matches</div>
+        </div>
+        <div id="overview-live-list"><div class="empty-state">No live matches currently</div></div>
+      </div>
+
+      <div class="a-card">
+        <div class="a-card-hdr">
+          <div class="a-card-icon" style="background:rgba(0,229,118,0.12)">👑</div>
+          <div class="a-card-title">Recently Registered Captains</div>
+        </div>
+        <div id="overview-captains-list"><div class="empty-state">No captains registered yet</div></div>
+      </div>
+
+      <div class="a-card">
+        <div class="a-card-hdr">
+          <div class="a-card-icon" style="background:rgba(255,176,32,0.12)">📨</div>
+          <div class="a-card-title">Pending Invitations</div>
+        </div>
+        <div id="overview-invitations"><div class="empty-state">No pending invitations</div></div>
+      </div>
+    </div>
+
+    <!-- ══ LIVE MATCHES TAB ══ -->
+    <div class="tab-pane" id="tab-live">
+      <div class="a-card">
+        <div class="a-card-hdr">
+          <div class="a-card-icon" style="background:rgba(255,64,96,0.12)">📺</div>
+          <div class="a-card-title">All Active Matches</div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:12px">
+          When multiple matches run simultaneously, viewers see a match selector screen before joining.
+        </div>
+        <div id="live-matches-list"><div class="empty-state">No live matches currently running</div></div>
+      </div>
+
+      <div class="a-card">
+        <div class="a-card-hdr">
+          <div class="a-card-icon" style="background:rgba(77,163,255,0.12)">👁</div>
+          <div class="a-card-title">Viewer Experience — Multi-Match</div>
+        </div>
+        <div style="background:var(--card2);border-radius:12px;padding:12px;font-size:12px;color:var(--text2);font-weight:600;line-height:1.7;margin-bottom:12px">
+          <div style="font-family:'Bebas Neue';font-size:15px;letter-spacing:1.5px;color:var(--accent3);margin-bottom:6px">HOW IT WORKS</div>
+          When <strong>1 match</strong> is live → viewers go directly to that match's scorecard.<br>
+          When <strong>2+ matches</strong> are live → viewers see a <strong>Match Picker Screen</strong> showing all live matches as cards with team names, scores, and event info. They tap to select which match to watch.<br>
+          Each match has its own <strong>independent scoreboard channel</strong>.
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="multi-match-preview">
+          <div class="mini-match live-card">
+            <div class="mini-live-badge"><span style="width:5px;height:5px;border-radius:50%;background:#ff4060;display:inline-block"></span>LIVE</div>
+            <div style="font-size:20px">🇮🇳</div>
+            <div style="font-family:'Bebas Neue';font-size:12px;letter-spacing:1px;margin:3px 0">INDIA</div>
+            <div style="font-family:'JetBrains Mono';font-size:14px;color:var(--accent)">145/3</div>
+            <div style="font-size:9px;color:var(--muted);font-weight:600">vs AUS · 18.2 ov</div>
+          </div>
+          <div class="mini-match live-card">
+            <div class="mini-live-badge"><span style="width:5px;height:5px;border-radius:50%;background:#ff4060;display:inline-block"></span>LIVE</div>
+            <div style="font-size:20px">🇵🇰</div>
+            <div style="font-family:'Bebas Neue';font-size:12px;letter-spacing:1px;margin:3px 0">PAKISTAN</div>
+            <div style="font-family:'JetBrains Mono';font-size:14px;color:var(--accent)">89/4</div>
+            <div style="font-size:9px;color:var(--muted);font-weight:600">vs ENG · 12.0 ov</div>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:10px;color:var(--muted);font-weight:600;margin-top:8px">↑ Example of what viewers see with 2 live matches</div>
+      </div>
+    </div>
+
+    <!-- ══ CAPTAINS TAB ══ -->
+    <div class="tab-pane" id="tab-captains">
+      <div class="a-card">
+        <div class="a-card-hdr">
+          <div class="a-card-icon" style="background:rgba(0,229,118,0.12)">👑</div>
+          <div class="a-card-title">Registered Captains</div>
+          <div class="a-card-count" id="captains-count">0</div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);font-weight:600;background:rgba(0,229,118,0.05);border:1px solid rgba(0,229,118,0.12);border-radius:10px;padding:10px;margin-bottom:12px">
+          👑 Captains must <strong>build their team first</strong> before they can register — this ensures every captain is linked to a specific team. When inviting teams to an event, all registered captains appear in the invite list.
+        </div>
+        <div id="captains-list-el"><div class="empty-state">No captains registered yet</div></div>
+      </div>
+    </div>
+
+    <!-- ══ SCORERS TAB ══ -->
+    <div class="tab-pane" id="tab-scorers">
+      <div class="a-card">
+        <div class="a-card-hdr">
+          <div class="a-card-icon" style="background:rgba(77,163,255,0.12)">🖊</div>
+          <div class="a-card-title">Score Operators</div>
+          <button onclick="openAddScorerModal()" style="padding:7px 14px;border-radius:20px;background:rgba(77,163,255,0.12);border:1px solid rgba(77,163,255,0.3);color:var(--accent3);font-family:'Nunito';font-size:11px;font-weight:800;cursor:pointer">+ Add</button>
+        </div>
+        <div style="background:rgba(77,163,255,0.06);border:1px solid rgba(77,163,255,0.15);border-radius:10px;padding:12px;margin-bottom:14px;font-size:12px;color:var(--text2);font-weight:600;line-height:1.7">
+          <div style="font-family:'Bebas Neue';font-size:14px;letter-spacing:1.5px;color:var(--accent3);margin-bottom:6px">SCORER ROLE GUIDE</div>
+          <strong>Each event has its own dedicated scorer</strong> — they only control scoring for their assigned event/match.<br>
+          ✅ Scorers get their own <strong>unique ID + password</strong> to access the scoring dashboard.<br>
+          ✅ Scorers can only add/edit scores for their <strong>assigned event</strong> — they cannot manage teams, events, or invite captains.<br>
+          ✅ The event organizer or admin creates the scorer account and assigns them.
+        </div>
+        <div id="scorers-list-el"><div class="empty-state">No scorers assigned yet. Add a scorer to an event.</div></div>
+      </div>
+    </div>
+
+    <!-- ══ ORGANIZERS TAB ══ -->
+    <div class="tab-pane" id="tab-organizers">
+      <div class="a-card">
+        <div class="a-card-hdr">
+          <div class="a-card-icon" style="background:rgba(255,176,32,0.12)">🏆</div>
+          <div class="a-card-title">Event Organizers</div>
+          <button onclick="openAddOrgModal()" style="padding:7px 14px;border-radius:20px;background:rgba(255,176,32,0.12);border:1px solid rgba(255,176,32,0.3);color:var(--accent2);font-family:'Nunito';font-size:11px;font-weight:800;cursor:pointer">+ Add</button>
+        </div>
+        <div style="background:rgba(255,176,32,0.06);border:1px solid rgba(255,176,32,0.15);border-radius:10px;padding:12px;margin-bottom:14px;font-size:12px;color:var(--text2);font-weight:600;line-height:1.7">
+          <div style="font-family:'Bebas Neue';font-size:14px;letter-spacing:1.5px;color:var(--accent2);margin-bottom:6px">ORGANIZER ROLE GUIDE</div>
+          Event Organizers manage tournaments: they create events, schedule fixtures, invite teams, and assign scorers.<br>
+          ✅ Organizers <strong>cannot score</strong> live matches — that's the scorer's role.<br>
+          ✅ Each organizer gets a <strong>unique ID + password</strong> to manage their event dashboard.<br>
+          ✅ Admin can create/revoke organizer accounts at any time.
+        </div>
+        <div id="organizers-list-el"><div class="empty-state">No organizers created yet.</div></div>
+      </div>
+    </div>
+
+    <!-- ══ EVENTS TAB ══ -->
+    <div class="tab-pane" id="tab-events">
+      <div class="a-card">
+        <div class="a-card-hdr">
+          <div class="a-card-icon" style="background:rgba(255,215,0,0.1)">🏆</div>
+          <div class="a-card-title">All Events</div>
+          <div class="a-card-count" id="events-count">0</div>
+        </div>
+        <div id="admin-events-list"><div class="empty-state">No events created. Go to the main app to create events.</div></div>
+      </div>
+    </div>
+
+    <!-- ══ TEAMS TAB ══ -->
+    <div class="tab-pane" id="tab-teams">
+      <div class="a-card">
+        <div class="a-card-hdr">
+          <div class="a-card-icon" style="background:rgba(168,85,247,0.1)">👥</div>
+          <div class="a-card-title">All Registered Teams</div>
+          <div class="a-card-count" id="teams-count">0</div>
+        </div>
+        <div id="admin-teams-list"><div class="empty-state">No teams created yet.</div></div>
+      </div>
+    </div>
+
+    <!-- ══ SETTINGS TAB ══ -->
+    <div class="tab-pane" id="tab-settings">
+      <div class="a-card">
+        <div class="a-card-hdr">
+          <div class="a-card-icon" style="background:rgba(255,64,96,0.12)">🔐</div>
+          <div class="a-card-title">Admin Credentials</div>
+        </div>
+        <div style="background:rgba(255,64,96,0.06);border:1px solid rgba(255,64,96,0.2);border-radius:10px;padding:12px;margin-bottom:14px;font-size:12px;color:var(--text2);font-weight:600">
+          ⚠️ Changing the admin password will require you to log in again.
+        </div>
+        <div class="fg"><label>Current Password</label><input type="password" id="settings-cur-pass" placeholder="Current password"></div>
+        <div class="fg"><label>New Password</label><input type="password" id="settings-new-pass" placeholder="New password"></div>
+        <div class="fg"><label>Confirm New Password</label><input type="password" id="settings-confirm-pass" placeholder="Confirm new password"></div>
+        <button class="btn-red" onclick="changeAdminPassword()" style="width:100%;padding:12px;border-radius:12px;border:none;cursor:pointer;font-family:'Nunito';font-size:13px;font-weight:800">🔐 Change Password</button>
+      </div>
+
+      <div class="a-card">
+        <div class="a-card-hdr">
+          <div class="a-card-icon" style="background:rgba(255,176,32,0.12)">⚙️</div>
+          <div class="a-card-title">App Settings</div>
+        </div>
+        <div class="fg">
+          <label>App Name</label>
+          <input id="settings-app-name" value="CricLive" placeholder="App name">
+        </div>
+        <div class="fg">
+          <label>Max Scorers per Event</label>
+          <select id="settings-max-scorers">
+            <option value="1" selected>1 scorer per event</option>
+            <option value="2">2 scorers per event</option>
+            <option value="3">3 scorers per event</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Registration Mode</label>
+          <select id="settings-reg-mode">
+            <option value="open" selected>Open — anyone can register as captain</option>
+            <option value="invite">Invite only — admin approves captains</option>
+          </select>
+        </div>
+        <button class="btn-green" onclick="saveSettings()" style="width:100%;padding:12px;border-radius:12px;border:none;cursor:pointer;font-family:'Nunito';font-size:13px;font-weight:800">✅ Save Settings</button>
+      </div>
+
+      <div class="a-card">
+        <div class="a-card-hdr">
+          <div class="a-card-icon" style="background:rgba(255,64,96,0.12)">🗑</div>
+          <div class="a-card-title">Data Management</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button onclick="exportData()" style="padding:12px;border-radius:12px;background:rgba(77,163,255,0.12);border:1px solid rgba(77,163,255,0.25);color:var(--accent3);font-family:'Nunito';font-size:13px;font-weight:800;cursor:pointer">📥 Export All Data (JSON)</button>
+          <button onclick="confirmClearData()" style="padding:12px;border-radius:12px;background:rgba(255,64,96,0.08);border:1px solid rgba(255,64,96,0.2);color:var(--danger);font-family:'Nunito';font-size:13px;font-weight:800;cursor:pointer">🗑 Clear All App Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SCORER MODAL -->
+<div class="modal-bg" id="scorer-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="font-family:'Bebas Neue';font-size:22px;letter-spacing:2px;color:var(--accent3);margin-bottom:14px">🖊 ADD SCORER</div>
+    <div class="fg"><label>Full Name</label><input id="sc-name" placeholder="e.g. Ahmed Khan"></div>
+    <div class="fg"><label>Username (ID)</label><input id="sc-username" placeholder="e.g. ahmed_scorer" oninput="this.value=this.value.replace(/\s/g,'_').toLowerCase()">
+      <div style="font-size:10px;color:var(--muted);margin-top:3px">This will be their login ID for the scorer dashboard</div>
+    </div>
+    <div class="fg"><label>Password</label><input type="password" id="sc-password" placeholder="Set a password"></div>
+    <div class="fg"><label>Assign to Event</label>
+      <select id="sc-event">
+        <option value="">— Select Event —</option>
+      </select>
+    </div>
+    <div class="fg"><label>Contact (optional)</label><input id="sc-contact" placeholder="Phone or email"></div>
+    <div class="action-row">
+      <button class="btn-grey" onclick="closeModal('scorer-modal')">Cancel</button>
+      <button class="btn-blue" onclick="saveScorer()">✅ Create Scorer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ORGANIZER MODAL -->
+<div class="modal-bg" id="organizer-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="font-family:'Bebas Neue';font-size:22px;letter-spacing:2px;color:var(--accent2);margin-bottom:14px">🏆 ADD ORGANIZER</div>
+    <div class="fg"><label>Full Name</label><input id="org-name" placeholder="e.g. Raheem Shah"></div>
+    <div class="fg"><label>Username (ID)</label><input id="org-username" placeholder="e.g. raheem_org" oninput="this.value=this.value.replace(/\s/g,'_').toLowerCase()">
+      <div style="font-size:10px;color:var(--muted);margin-top:3px">This will be their login ID for the organizer dashboard</div>
+    </div>
+    <div class="fg"><label>Password</label><input type="password" id="org-password" placeholder="Set a password"></div>
+    <div class="fg"><label>Assign Event (optional)</label>
+      <select id="org-event">
+        <option value="">— Assign to event later —</option>
+      </select>
+    </div>
+    <div class="fg"><label>Contact (optional)</label><input id="org-contact" placeholder="Phone or email"></div>
+    <div class="action-row">
+      <button class="btn-grey" onclick="closeModal('organizer-modal')">Cancel</button>
+      <button style="flex:1;padding:11px;border-radius:12px;background:rgba(255,176,32,0.15);color:var(--accent2);border:1px solid rgba(255,176,32,0.3)!important;font-family:'Nunito';font-size:13px;font-weight:800;cursor:pointer" onclick="saveOrganizer()">✅ Create Organizer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── ADMIN AUTH (v7: JWT via /auth/login) ─────────────────────────────
+const API = '';
+let _adminToken = sessionStorage.getItem('cl_token') || '';
+
+function toggleAdminTheme(){
+  const html = document.documentElement;
+  const cur = html.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  const btn = document.getElementById('admin-theme-btn');
+  if(btn) btn.textContent = next === 'dark' ? '🌙' : '☀️';
+}
+
+async function doLogin() {
+  const user = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  try {
+    const r = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: user, password: pass }),
+    });
+    if (!r.ok) throw new Error('Invalid credentials');
+    const data = await r.json();
+    _adminToken = data.access_token;
+    sessionStorage.setItem('cl_token', _adminToken);
+    sessionStorage.setItem('cl_user', JSON.stringify({ username: data.username, display_name: data.display_name }));
+    showAdmin(data.username);
+  } catch {
+    const err = document.getElementById('login-error');
+    err.style.display = 'block';
+    setTimeout(() => err.style.display = 'none', 3000);
+  }
+}
+
+function doLogout() {
+  sessionStorage.removeItem('cl_token');
+  sessionStorage.removeItem('cl_user');
+  _adminToken = '';
+  document.getElementById('admin-wrap').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+}
+
+function showAdmin(user) {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('admin-wrap').style.display = 'flex';
+  document.getElementById('admin-username-display').textContent = '@' + user;
+  loadAllData();
+}
+
+// Restore session from token
+(function() {
+  if (_adminToken) {
+    const raw = sessionStorage.getItem('cl_user');
+    if (raw) {
+      try { const u = JSON.parse(raw); showAdmin(u.username); return; } catch {}
+    }
+  }
+})();
+
+// ─── DATA HELPERS (v7: fetch from API) ──────────────────────────────
+function _apiHeaders() { return { Authorization: `Bearer ${_adminToken}`, 'Content-Type': 'application/json' }; }
+async function getTeams() { try { const r=await fetch(`${API}/api/teams`,{headers:_apiHeaders()}); return r.ok?await r.json():[]; } catch{return[];} }
+async function getEvents() { try { const r=await fetch(`${API}/api/events`,{headers:_apiHeaders()}); return r.ok?await r.json():[]; } catch{return[];} }
+async function getCaptains() { return {}; }   // v7: captain = team owner — no separate list
+function getScorers() { return []; }          // v7: scorer_id is set per Match via API
+function getOrganizers() { return []; }       // v7: organizer = event owner — contextual
+function saveScorers(d) {}
+function saveOrganizers(d) {}
+
+function getLiveMatch() {
+  // v7: live match state is fetched from /api/matches/{id}/score
+  return null;
+    const m = JSON.parse(s);
+    if (m.status && m.status !== 'Setup' && m.status !== 'Finished') return m;
+  } catch(e) {}
+  return null;
+}
+
+// ─── LOAD ALL DATA ───────────────────────────────────────────────────
+function loadAllData() {
+  const captains = getCaptains();
+  const teams = getTeams();
+  const events = getEvents();
+  const scorers = getScorers();
+  const organizers = getOrganizers();
+  const liveMatch = getLiveMatch();
+
+  // Stats
+  document.getElementById('stat-captains').textContent = Object.keys(captains).length;
+  document.getElementById('stat-teams').textContent = teams.length;
+  document.getElementById('stat-events').textContent = events.length;
+  document.getElementById('stat-scorers').textContent = scorers.length;
+  document.getElementById('stat-organizers').textContent = organizers.length;
+  document.getElementById('stat-live').textContent = liveMatch ? 1 : 0;
+
+  document.getElementById('captains-count').textContent = Object.keys(captains).length;
+  document.getElementById('events-count').textContent = events.length;
+  document.getElementById('teams-count').textContent = teams.length;
+
+  renderOverview(captains, liveMatch);
+  renderCaptains(captains);
+  renderScorers(scorers, events);
+  renderOrganizers(organizers, events);
+  renderEvents(events, scorers, organizers);
+  renderTeams(teams, captains);
+  renderLiveMatches(liveMatch);
+  populateEventDropdowns(events);
+}
+
+// ─── OVERVIEW ────────────────────────────────────────────────────────
+function renderOverview(captains, liveMatch) {
+  // Live
+  const liveEl = document.getElementById('overview-live-list');
+  if (liveMatch) {
+    const t1 = liveMatch.team1 || {}; const t2 = liveMatch.team2 || {};
+    liveEl.innerHTML = `<div class="match-monitor">
+      <div class="mm-live"><div class="mm-dot"></div><span class="mm-label">LIVE NOW</span></div>
+      <div class="mm-teams">
+        <div class="mm-team"><div class="mm-flag">${t1.flag||'🏏'}</div><div class="mm-name">${t1.name||'T1'}</div><div class="mm-score">${t1.runs||0}/${t1.wickets||0}</div><div style="font-size:9px;color:var(--muted)">(${t1.overs||'0.0'} ov)</div></div>
+        <div class="mm-vs">VS</div>
+        <div class="mm-team"><div class="mm-flag">${t2.flag||'🏏'}</div><div class="mm-name">${t2.name||'T2'}</div><div class="mm-score">${t2.runs||0}/${t2.wickets||0}</div><div style="font-size:9px;color:var(--muted)">${t2.balls>0?`(${t2.overs||'0.0'} ov)`:'Yet to bat'}</div></div>
+      </div>
+      <a href="dashboard.html" style="display:block;margin-top:10px;padding:9px;background:rgba(255,64,96,0.12);border:1px solid rgba(255,64,96,0.3);border-radius:10px;text-align:center;color:var(--danger);font-size:11px;font-weight:800;text-decoration:none">▶ Open Scorer Dashboard</a>
+    </div>`;
+  } else {
+    liveEl.innerHTML = '<div class="empty-state">No live matches currently</div>';
+  }
+
+  // Recent captains
+  const capArr = Object.values(captains).slice(-4).reverse();
+  const capEl = document.getElementById('overview-captains-list');
+  if (capArr.length) {
+    capEl.innerHTML = capArr.map(c => `
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(128,128,128,0.06)">
+        <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,rgba(0,229,118,0.2),rgba(77,163,255,0.15));display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">${c.avatar||'🏏'}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">@${c.username}</div>
+          <div style="font-size:10px;color:var(--muted);font-weight:600">${c.teamName||'No team'}</div>
+        </div>
+        <span class="role-badge role-captain">${c.role||'captain'}</span>
+      </div>`).join('');
+  } else {
+    capEl.innerHTML = '<div class="empty-state">No captains registered yet</div>';
+  }
+}
+
+// ─── LIVE MATCHES ─────────────────────────────────────────────────────
+function renderLiveMatches(liveMatch) {
+  const el = document.getElementById('live-matches-list');
+  if (liveMatch) {
+    const t1 = liveMatch.team1 || {}; const t2 = liveMatch.team2 || {};
+    el.innerHTML = `<div class="match-monitor">
+      <div class="mm-live"><div class="mm-dot"></div><span class="mm-label">LIVE</span></div>
+      <div class="mm-teams">
+        <div class="mm-team"><div class="mm-flag">${t1.flag||'🏏'}</div><div class="mm-name">${t1.name||'T1'}</div><div class="mm-score">${t1.runs||0}/${t1.wickets||0}</div></div>
+        <div class="mm-vs">VS</div>
+        <div class="mm-team"><div class="mm-flag">${t2.flag||'🏏'}</div><div class="mm-name">${t2.name||'T2'}</div><div class="mm-score">${t2.runs||0}/${t2.wickets||0}</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <a href="dashboard.html" style="flex:1;padding:9px;background:rgba(255,64,96,0.12);border:1px solid rgba(255,64,96,0.3);border-radius:10px;text-align:center;color:var(--danger);font-size:11px;font-weight:800;text-decoration:none">🖊 Scorer View</a>
+        <a href="viewer.html" style="flex:1;padding:9px;background:rgba(77,163,255,0.1);border:1px solid rgba(77,163,255,0.25);border-radius:10px;text-align:center;color:var(--accent3);font-size:11px;font-weight:800;text-decoration:none">📺 Viewer</a>
+      </div>
+    </div>`;
+  } else {
+    el.innerHTML = '<div class="empty-state">No live matches currently running</div>';
+  }
+}
+
+// ─── CAPTAINS ─────────────────────────────────────────────────────────
+function renderCaptains(captains) {
+  const el = document.getElementById('captains-list-el');
+  const arr = Object.values(captains);
+  if (!arr.length) { el.innerHTML = '<div class="empty-state">No captains registered yet</div>'; return; }
+  el.innerHTML = arr.map(c => `
+    <div class="scorer-card">
+      <div class="sc-avatar" style="background:linear-gradient(135deg,rgba(0,229,118,0.2),rgba(77,163,255,0.15))">${c.avatar||'🏏'}</div>
+      <div class="sc-info">
+        <div class="sc-name">@${c.username} — ${c.displayName||c.username}</div>
+        <div class="sc-meta">Team: ${c.teamName||'—'} · ${c.teamFlag||''} Registered ${c.registered_at ? new Date(c.registered_at).toLocaleDateString() : ''}</div>
+      </div>
+      <span class="role-badge role-captain">${c.role||'captain'}</span>
+    </div>`).join('');
+}
+
+// ─── SCORERS ──────────────────────────────────────────────────────────
+function renderScorers(scorers, events) {
+  const el = document.getElementById('scorers-list-el');
+  if (!scorers.length) { el.innerHTML = '<div class="empty-state">No scorers assigned yet.</div>'; return; }
+  el.innerHTML = scorers.map((s, i) => {
+    const evName = s.eventId ? (events.find(e => e.id == s.eventId)?.name || s.eventId) : 'Unassigned';
+    return `<div class="scorer-card">
+      <div class="sc-avatar" style="background:rgba(77,163,255,0.15)">🖊</div>
+      <div class="sc-info">
+        <div class="sc-name">@${s.username} — ${s.name}</div>
+        <div class="sc-meta">Event: ${evName} · ${s.contact||''}</div>
+        <div style="display:flex;gap:5px;margin-top:5px;flex-wrap:wrap">
+          <span style="padding:2px 8px;border-radius:6px;background:rgba(77,163,255,0.1);border:1px solid rgba(77,163,255,0.2);font-size:9px;font-weight:800;color:var(--accent3);font-family:'JetBrains Mono'">ID: ${s.username}</span>
+          <span style="padding:2px 8px;border-radius:6px;background:rgba(255,64,96,0.08);border:1px solid rgba(255,64,96,0.18);font-size:9px;font-weight:800;color:var(--muted);font-family:'JetBrains Mono'">PW: ••••••</span>
+          <span class="role-badge role-scorer">Scorer</span>
+        </div>
+      </div>
+      <div class="sc-actions">
+        <button class="sc-btn del" onclick="deleteScorer(${i})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── ORGANIZERS ───────────────────────────────────────────────────────
+function renderOrganizers(organizers, events) {
+  const el = document.getElementById('organizers-list-el');
+  if (!organizers.length) { el.innerHTML = '<div class="empty-state">No organizers created yet.</div>'; return; }
+  el.innerHTML = organizers.map((o, i) => {
+    const evName = o.eventId ? (events.find(e => e.id == o.eventId)?.name || o.eventId) : 'No event assigned';
+    return `<div class="scorer-card">
+      <div class="sc-avatar" style="background:rgba(255,176,32,0.15)">🏆</div>
+      <div class="sc-info">
+        <div class="sc-name">@${o.username} — ${o.name}</div>
+        <div class="sc-meta">Event: ${evName} · ${o.contact||''}</div>
+        <div style="display:flex;gap:5px;margin-top:5px;flex-wrap:wrap">
+          <span style="padding:2px 8px;border-radius:6px;background:rgba(255,176,32,0.1);border:1px solid rgba(255,176,32,0.2);font-size:9px;font-weight:800;color:var(--accent2);font-family:'JetBrains Mono'">ID: ${o.username}</span>
+          <span style="padding:2px 8px;border-radius:6px;background:rgba(255,64,96,0.08);border:1px solid rgba(255,64,96,0.18);font-size:9px;font-weight:800;color:var(--muted);font-family:'JetBrains Mono'">PW: ••••••</span>
+          <span class="role-badge role-organizer">Organizer</span>
+        </div>
+      </div>
+      <div class="sc-actions">
+        <button class="sc-btn del" onclick="deleteOrganizer(${i})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── EVENTS ───────────────────────────────────────────────────────────
+function renderEvents(events, scorers, organizers) {
+  const el = document.getElementById('admin-events-list');
+  if (!events.length) { el.innerHTML = '<div class="empty-state">No events created. Go to the main app to create events.</div>'; return; }
+  el.innerHTML = events.map(ev => {
+    const scorer = scorers.find(s => s.eventId == ev.id);
+    const org = organizers.find(o => o.eventId == ev.id);
+    const icon = ev.type === 'tournament' ? '🏆' : ev.type === 'series' ? '🤝' : '⚡';
+    return `<div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span style="font-size:18px">${icon}</span>
+        <div style="flex:1;min-width:0"><div style="font-family:'Bebas Neue';font-size:16px;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ev.name}</div>
+        <div style="font-size:10px;color:var(--muted);font-weight:600">${ev.format||'T20'} · ${(ev.teams||[]).length} teams</div></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span style="padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700;background:rgba(77,163,255,0.1);color:var(--accent3);border:1px solid rgba(77,163,255,0.2)">🖊 ${scorer ? scorer.username : 'No scorer'}</span>
+        <span style="padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700;background:rgba(255,176,32,0.1);color:var(--accent2);border:1px solid rgba(255,176,32,0.2)">🏆 ${org ? org.username : 'No organizer'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── TEAMS ────────────────────────────────────────────────────────────
+function renderTeams(teams, captains) {
+  const el = document.getElementById('admin-teams-list');
+  if (!teams.length) { el.innerHTML = '<div class="empty-state">No teams created yet.</div>'; return; }
+  el.innerHTML = teams.map(t => {
+    const cap = Object.values(captains).find(c => c.teamName === t.name);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(128,128,128,0.06)">
+      <span style="font-size:24px">${t.flag||'🏏'}</span>
+      <div style="flex:1;min-width:0">
+        <div style="font-family:'Bebas Neue';font-size:15px;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.name}</div>
+        <div style="font-size:10px;color:var(--muted);font-weight:600">${(t.squad||[]).length} players · ${cap ? '👑 @'+cap.username : 'No captain registered'}</div>
+      </div>
+      ${cap ? `<span class="role-badge role-captain">Captain ✓</span>` : `<span class="role-badge" style="background:rgba(255,176,32,0.1);color:var(--accent2);border:1px solid rgba(255,176,32,0.2)">No Captain</span>`}
+    </div>`;
+  }).join('');
+}
+
+// ─── POPULATE DROPDOWNS ──────────────────────────────────────────────
+function populateEventDropdowns(events) {
+  ['sc-event', 'org-event'].forEach(id => {
+    const el = document.getElementById(id);
+    const existing = el.innerHTML.split('</option>')[0] + '</option>';
+    el.innerHTML = existing + events.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+  });
+}
+
+// ─── SCORER CRUD ─────────────────────────────────────────────────────
+function openAddScorerModal() {
+  document.getElementById('sc-name').value = '';
+  document.getElementById('sc-username').value = '';
+  document.getElementById('sc-password').value = '';
+  document.getElementById('sc-event').value = '';
+  document.getElementById('sc-contact').value = '';
+  openModal('scorer-modal');
+}
+
+function saveScorer() {
+  const name = document.getElementById('sc-name').value.trim();
+  const username = document.getElementById('sc-username').value.trim();
+  const password = document.getElementById('sc-password').value;
+  const eventId = document.getElementById('sc-event').value;
+  const contact = document.getElementById('sc-contact').value.trim();
+  if (!name || !username || !password) { showAlert('error', 'Name, username and password are required'); return; }
+  const scorers = getScorers();
+  if (scorers.find(s => s.username === username)) { showAlert('error', 'Username already taken'); return; }
+  scorers.push({ name, username, password, eventId, contact, createdAt: new Date().toISOString(), role: 'scorer' });
+  saveScorers(scorers);
+  closeModal('scorer-modal');
+  loadAllData();
+  showAlert('success', `Scorer @${username} created. They can login with their ID and password at the scorer dashboard.`);
+}
+
+function deleteScorer(i) {
+  if (!confirm('Remove this scorer?')) return;
+  const scorers = getScorers();
+  scorers.splice(i, 1);
+  saveScorers(scorers);
+  loadAllData();
+}
+
+// ─── ORGANIZER CRUD ──────────────────────────────────────────────────
+function openAddOrgModal() {
+  document.getElementById('org-name').value = '';
+  document.getElementById('org-username').value = '';
+  document.getElementById('org-password').value = '';
+  document.getElementById('org-event').value = '';
+  document.getElementById('org-contact').value = '';
+  openModal('organizer-modal');
+}
+
+function saveOrganizer() {
+  const name = document.getElementById('org-name').value.trim();
+  const username = document.getElementById('org-username').value.trim();
+  const password = document.getElementById('org-password').value;
+  const eventId = document.getElementById('org-event').value;
+  const contact = document.getElementById('org-contact').value.trim();
+  if (!name || !username || !password) { showAlert('error', 'Name, username and password are required'); return; }
+  const orgs = getOrganizers();
+  if (orgs.find(o => o.username === username)) { showAlert('error', 'Username already taken'); return; }
+  orgs.push({ name, username, password, eventId, contact, createdAt: new Date().toISOString(), role: 'organizer' });
+  saveOrganizers(orgs);
+  closeModal('organizer-modal');
+  loadAllData();
+  showAlert('success', `Organizer @${username} created successfully.`);
+}
+
+function deleteOrganizer(i) {
+  if (!confirm('Remove this organizer?')) return;
+  const orgs = getOrganizers();
+  orgs.splice(i, 1);
+  saveOrganizers(orgs);
+  loadAllData();
+}
+
+// ─── SETTINGS ────────────────────────────────────────────────────────
+function changeAdminPassword() {
+  const cur = document.getElementById('settings-cur-pass').value;
+  const newP = document.getElementById('settings-new-pass').value;
+  const conf = document.getElementById('settings-confirm-pass').value;
+  const creds = getAdminCreds();
+  if (cur !== creds.password) { showAlert('error', 'Current password is incorrect'); return; }
+  if (newP.length < 6) { showAlert('error', 'New password must be at least 6 characters'); return; }
+  if (newP !== conf) { showAlert('error', 'Passwords do not match'); return; }
+  localStorage.setItem('criclive_admin_creds', JSON.stringify({ username: creds.username, password: newP }));
+  showAlert('success', 'Password changed. Please log in again.');
+  setTimeout(doLogout, 2000);
+}
+
+function saveSettings() {
+  showAlert('success', 'Settings saved successfully');
+}
+
+function exportData() {
+  const data = {
+    teams: getTeams(),
+    events: getEvents(),
+    captains: getCaptains(),
+    scorers: getScorers(),
+    organizers: getOrganizers(),
+    exportedAt: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'criclive_backup_' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
+}
+
+function confirmClearData() {
+  if (!confirm('⚠️ This will delete ALL app data. This cannot be undone. Are you sure?')) return;
+  if (!confirm('FINAL WARNING: All teams, events, captains, and scorers will be deleted. Continue?')) return;
+  ['criclive-teams','criclive-events','criclive_v6_captains','criclive_scorers','criclive_organizers','cricketMatchState'].forEach(k => localStorage.removeItem(k));
+  showAlert('success', 'All data cleared');
+  loadAllData();
+}
+
+// ─── UI HELPERS ──────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('on'));
+  document.getElementById('tab-' + name).classList.add('on');
+  btn.classList.add('on');
+  loadAllData();
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showAlert(type, msg) {
+  const el = document.getElementById('admin-alert-' + type);
+  el.textContent = (type === 'success' ? '✅ ' : '❌ ') + msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 4000);
+}
+</script>
+</body>
+</html>

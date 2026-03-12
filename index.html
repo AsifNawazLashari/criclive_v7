@@ -1,0 +1,3121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>CricLive</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+[data-theme="dark"]{--bg:#0a0e1a;--bg2:#0d1221;--surface:#111827;--card:#161f32;--card2:#1c2840;--text:#eef2ff;--text2:#b0bad0;--muted:#6b7a99;--border:rgba(255,255,255,0.08);--accent:#00e576;--accent2:#ffb020;--accent3:#4da3ff;--danger:#ff4060;--gold:#ffd700;--purple:#a855f7;--neu-bg:#111827;--neu-light:rgba(255,255,255,0.04);--neu-dark:rgba(0,0,0,0.45);--shadow:0 8px 32px rgba(0,0,0,0.45);--input-bg:#1a2540;--header-bg:linear-gradient(135deg,#111f35,#0d1829)}
+[data-theme="light"]{--bg:#eef0f5;--bg2:#e8eaf0;--surface:#f0f2f7;--card:#f5f7fc;--card2:#eaecf3;--text:#1a2035;--text2:#3a4a6a;--muted:#7a8aaa;--border:rgba(0,0,0,0.08);--accent:#00843D;--accent2:#d48800;--accent3:#1a56c4;--danger:#c8102e;--gold:#b8860b;--purple:#7c3aed;--neu-bg:#f0f2f7;--neu-light:rgba(255,255,255,0.85);--neu-dark:rgba(160,168,192,0.5);--shadow:0 8px 24px rgba(0,0,0,0.12);--input-bg:#e8eaf2;--header-bg:linear-gradient(135deg,#00843D,#003087)}
+[data-theme="google"]{--bg:#f8f9fa;--bg2:#f1f3f4;--surface:#ffffff;--card:#ffffff;--card2:#f1f3f4;--text:#202124;--text2:#3c4043;--muted:#80868b;--border:#dadce0;--accent:#1a73e8;--accent2:#34a853;--accent3:#ea4335;--danger:#ea4335;--gold:#fbbc04;--purple:#9334e6;--neu-bg:#f8f9fa;--neu-light:rgba(255,255,255,0.9);--neu-dark:rgba(60,64,67,0.15);--shadow:0 1px 3px rgba(60,64,67,0.15),0 2px 6px rgba(60,64,67,0.1);--input-bg:#f8f9fa;--header-bg:linear-gradient(135deg,#1a73e8,#34a853)}
+[data-theme="ashes"]{--bg:#f5f2eb;--bg2:#ede9df;--surface:#fff;--card:#fff;--card2:#f0ede4;--text:#2c2418;--text2:#4a3c28;--muted:#8a7a60;--border:#d4c9b0;--accent:#00843D;--accent2:#FFB81C;--accent3:#003087;--danger:#c0392b;--gold:#b8860b;--purple:#6d28d9;--neu-bg:#f5f2eb;--neu-light:rgba(255,255,255,0.9);--neu-dark:rgba(150,130,100,0.25);--shadow:0 2px 10px rgba(0,0,0,0.08);--input-bg:#ede9df;--header-bg:linear-gradient(135deg,#00843D,#003087)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100dvh;overflow-x:hidden}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.6)}}
+@keyframes sheetUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.page{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100dvh}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;padding-top:calc(14px + env(safe-area-inset-top,0px));background:var(--header-bg);position:sticky;top:0;z-index:100;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 14px rgba(0,229,118,0.3);flex-shrink:0}
+.logo-text{font-family:'Bebas Neue';font-size:24px;letter-spacing:3px;color:#fff}
+.logo-sub{font-size:9px;font-weight:700;letter-spacing:1.5px;color:rgba(255,255,255,0.5);display:block;margin-top:-4px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.tb-btn{padding:8px 16px;border-radius:20px;border:none;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.9);font-family:'Nunito';font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .18s;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.tb-btn:active{transform:scale(0.95)}
+.live-strip{display:none;align-items:center;gap:8px;padding:0 12px;flex:1;justify-content:center;min-width:0}
+.live-strip.visible{display:flex}
+.live-dot-red{width:7px;height:7px;border-radius:50%;background:#ff4060;animation:livePulse 1.4s infinite;flex-shrink:0}
+.ls-score{font-family:'JetBrains Mono';font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls-detail{font-size:10px;color:rgba(255,255,255,0.45);font-weight:600;white-space:nowrap}
+
+/* HOME HERO */
+.home-hero{padding:32px 20px 16px;text-align:center;flex-shrink:0}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:20px;border:1px solid rgba(255,64,96,0.3);background:rgba(255,64,96,0.1);font-size:10px;font-weight:800;color:#ff6080;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+.hero-title{font-family:'Bebas Neue';font-size:clamp(48px,13vw,80px);letter-spacing:5px;line-height:.95;background:linear-gradient(135deg,var(--text) 20%,var(--accent) 60%,var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.hero-sub{font-size:13px;color:var(--muted);font-weight:600;line-height:1.6;margin-bottom:24px}
+
+/* QUICK GRID */
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:440px;margin:0 auto;padding:0 16px}
+.quick-card{border-radius:20px;padding:20px 14px 18px;cursor:pointer;background:var(--card);border:1.5px solid rgba(255,255,255,0.04);box-shadow:8px 8px 20px var(--neu-dark),-5px -5px 14px var(--neu-light);display:flex;flex-direction:column;align-items:center;gap:9px;text-decoration:none;color:inherit;transition:all .2s;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}
+.quick-card:active{transform:scale(.97);box-shadow:inset 3px 3px 8px var(--neu-dark),inset -3px -3px 8px var(--neu-light)}
+.qc-new{border-color:rgba(0,229,118,0.2)}.qc-view{border-color:rgba(77,163,255,0.2)}.qc-teams{border-color:rgba(255,176,32,0.2)}.qc-events{border-color:rgba(168,85,247,0.2)}.qc-extra{border-color:rgba(168,85,247,0.2)}.qc-fixtures{border-color:rgba(255,64,96,0.25);background:linear-gradient(135deg,var(--card),var(--card2))}
+.qc-icon{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.qc-new .qc-icon{background:rgba(0,229,118,0.12);box-shadow:0 3px 12px rgba(0,229,118,0.2)}
+.qc-view .qc-icon{background:rgba(77,163,255,0.12);box-shadow:0 3px 12px rgba(77,163,255,0.2)}
+.qc-teams .qc-icon{background:rgba(255,176,32,0.12);box-shadow:0 3px 12px rgba(255,176,32,0.2)}
+.qc-events .qc-icon{background:rgba(168,85,247,0.12);box-shadow:0 3px 12px rgba(168,85,247,0.2)}
+.qc-extra .qc-icon{background:rgba(168,85,247,0.12);box-shadow:0 3px 12px rgba(168,85,247,0.2)}
+.qc-label{font-family:'Bebas Neue';font-size:17px;letter-spacing:2px;position:relative;z-index:1}
+.qc-sub{font-size:9px;color:var(--muted);font-weight:700;text-align:center;position:relative;z-index:1}
+
+/* THEME TOGGLE */
+.theme-toggle-row{display:flex;gap:7px;justify-content:center;padding:14px 16px 0;max-width:440px;margin:14px auto 0;background:var(--card);border-radius:14px;border:1px solid var(--border);width:calc(100% - 32px);padding:10px}
+.t-pill{flex:1;padding:9px 0;border-radius:12px;border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:800;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:none}
+.t-pill.on{background:var(--card2);color:var(--accent);box-shadow:3px 3px 7px var(--neu-dark),-2px -2px 5px var(--neu-light)}
+.t-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* OVERLAY PANEL (Android slide-in) */
+.overlay{position:fixed;inset:0;z-index:500;background:var(--bg);overflow-y:auto;transform:translateX(100%);transition:transform .35s cubic-bezier(0.4,0,0.2,1)}
+.overlay.open{transform:translateX(0)}
+.ov-header{display:flex;align-items:center;gap:12px;padding:14px 18px;padding-top:calc(14px + env(safe-area-inset-top,0px));background:var(--header-bg);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.ov-title{font-family:'Bebas Neue';font-size:20px;letter-spacing:2px;flex:1;color:#fff}
+.ov-close{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ov-body{padding:16px;max-width:500px;margin:0 auto;padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+.ov-action-btn{padding:8px 16px;border-radius:12px;border:none;cursor:pointer;font-family:'Nunito';font-size:12px;font-weight:800;transition:all .18s}
+.ov-action-btn.green{background:rgba(0,229,118,0.15);border:1px solid rgba(0,229,118,0.3);color:var(--accent)}
+.ov-action-btn:active{transform:scale(.95)}
+
+/* FORM */
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.fg label{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.fg input,.fg select,.fg textarea{background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:11px 13px;color:var(--text);font-family:'Nunito';font-size:16px;font-weight:600;outline:none;width:100%;transition:all .2s;box-shadow:inset 2px 2px 6px var(--neu-dark),inset -2px -2px 6px var(--neu-light);-webkit-text-size-adjust:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,229,118,0.12)}
+[data-theme="light"] .fg input:focus,[data-theme="light"] .fg select:focus{box-shadow:0 0 0 3px rgba(0,132,61,0.12)}
+.fg textarea{resize:vertical;min-height:70px}
+.s-section{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:18px 0 12px;display:flex;align-items:center;gap:8px}
+.s-section::after{content:'';flex:1;height:1px;background:var(--border)}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.span-full{grid-column:1/-1}
+
+/* ── V6 TEAM TABLE ───────────────────────────────── */
+.team-table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border);background:var(--card)}
+.team-table{width:100%;border-collapse:collapse;font-size:12px;min-width:400px}
+.team-table thead th{padding:10px 12px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);background:var(--card2);border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+.team-table thead th:first-child{border-radius:14px 0 0 0}
+.team-table thead th:last-child{border-radius:0 14px 0 0;text-align:right}
+.team-table tbody tr{border-bottom:1px solid rgba(128,128,128,0.07);transition:background .15s;cursor:default}
+.team-table tbody tr:last-child{border-bottom:none}
+.team-table tbody tr:hover{background:rgba(255,255,255,0.02)}
+.team-table td{padding:11px 12px;vertical-align:middle}
+.tt-flag{font-size:22px;line-height:1}
+.tt-name-col{min-width:0}
+.tt-name{font-family:'Bebas Neue';font-size:16px;letter-spacing:1.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.tt-code{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.8px;color:var(--muted);background:var(--card2);padding:1px 6px;border-radius:4px;margin-top:1px}
+.tt-ground{font-size:10px;color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
+.tt-captain-col{}
+.tt-captain-name{font-size:12px;font-weight:800;color:var(--text)}
+.tt-captain-role{font-size:9px;color:var(--accent);font-weight:700}
+.tt-reg-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;font-size:9px;font-weight:800;background:rgba(0,229,118,0.1);color:var(--accent);border:1px solid rgba(0,229,118,0.2)}
+.tt-squad-count{font-family:'JetBrains Mono';font-size:13px;font-weight:700;color:var(--accent3);text-align:center}
+.tt-strength-bar{width:48px;height:4px;border-radius:2px;background:var(--card2);overflow:hidden;margin-top:2px}
+.tt-strength-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.tt-actions{display:flex;gap:5px;justify-content:flex-end;flex-shrink:0}
+.tt-btn{padding:5px 11px;border-radius:8px;border:none;font-family:'Nunito';font-size:10px;font-weight:800;cursor:pointer;transition:all .15s;white-space:nowrap}
+.tt-btn:active{transform:scale(.93)}
+.tt-btn.use{background:rgba(0,229,118,0.1);color:var(--accent);border:1px solid rgba(0,229,118,0.25)!important}
+.tt-btn.edit{background:rgba(77,163,255,0.1);color:var(--accent3);border:1px solid rgba(77,163,255,0.25)!important}
+.tt-btn.del{background:rgba(255,64,96,0.08);color:var(--danger);border:1px solid rgba(255,64,96,0.2)!important}
+.tt-summary-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card2);border-radius:12px;margin-bottom:12px;font-size:11px;font-weight:700;color:var(--muted)}
+.tt-summary-bar span{color:var(--text);font-family:'JetBrains Mono';font-size:14px;font-weight:700}
+/* TEAM CARD (Match Setup) */
+.team-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:5px 5px 12px var(--neu-dark),-4px -4px 10px var(--neu-light)}
+.team-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.team-card-lbl{font-family:'Bebas Neue';font-size:16px;letter-spacing:2px;color:var(--accent)}
+.team-card-lbl.t2{color:var(--accent3)}
+
+
+.stc-name{font-family:'Bebas Neue';font-size:18px;letter-spacing:2px}
+.stc-meta{font-size:11px;color:var(--muted);font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stc-acts{display:flex;gap:6px;flex-shrink:0}
+.stc-btn{padding:6px 13px;border-radius:10px;border:none;background:var(--card2);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;font-family:'Nunito';transition:all .18s;box-shadow:2px 2px 6px var(--neu-dark),-1px -1px 4px var(--neu-light)}
+.stc-btn:active{transform:scale(.96)}
+.stc-btn.use{color:var(--accent)}.stc-btn.del{color:var(--danger)}.stc-btn.edt{color:var(--accent3)}
+
+/* PLAYER TAG INPUT */
+.player-tag-wrap{background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:8px;min-height:48px;display:flex;flex-wrap:wrap;gap:5px;cursor:text;transition:border-color .2s}
+.player-tag-wrap.focused{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,229,118,0.12)}
+.player-tag{display:inline-flex;align-items:center;gap:5px;background:rgba(0,229,118,0.12);border:1px solid rgba(0,229,118,0.25);border-radius:20px;padding:4px 10px 4px 10px;font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap;max-width:180px}
+.player-tag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-tag-del{background:none;border:none;color:var(--accent);font-size:14px;cursor:pointer;padding:0;line-height:1;opacity:0.7;flex-shrink:0;margin-left:1px}
+.player-tag-del:hover{opacity:1}
+.player-tag-input{border:none;background:transparent;outline:none;color:var(--text);font-family:'Nunito';font-size:14px;font-weight:600;min-width:120px;flex:1;padding:3px 4px;-webkit-text-size-adjust:100%}
+.player-tag-input::placeholder{color:var(--muted);font-weight:400;font-size:13px}
+.role-badge{display:inline-block;padding:2px 7px;border-radius:8px;font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;vertical-align:middle;margin-left:3px}
+.role-bat{background:rgba(0,229,118,0.15);color:var(--accent)}
+.role-bowl{background:rgba(255,176,32,0.15);color:var(--accent2)}
+.role-all{background:rgba(77,163,255,0.15);color:var(--accent3)}
+.role-wk{background:rgba(168,85,247,0.15);color:var(--purple)}
+
+/* PLAYER ROLE CHIPS */
+.role-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.role-chip{padding:7px 13px;border-radius:20px;border:1.5px solid var(--border);background:var(--card2);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;transition:all .18s;font-family:'Nunito'}
+.role-chip.on{border-color:var(--accent);color:var(--accent);background:rgba(0,229,118,0.1)}
+
+/* RULES */
+.rule-row{display:flex;flex-wrap:wrap;gap:8px}
+.rule-chip{display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:20px;border:none;background:var(--card2);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;transition:all .18s;-webkit-user-select:none;box-shadow:3px 3px 7px var(--neu-dark),-2px -2px 5px var(--neu-light)}
+.rule-chip.on{color:var(--accent);background:rgba(0,229,118,0.1);box-shadow:3px 3px 7px var(--neu-dark),-2px -2px 5px var(--neu-light),0 0 0 1.5px rgba(0,229,118,0.3)}
+.rule-chip input[type=checkbox]{display:none}
+
+/* TOSS */
+.toss-box{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px}
+.toss-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.toss-btn{flex:1;min-width:70px;padding:9px 8px;border-radius:10px;background:var(--card);border:1.5px solid var(--border);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito';text-align:center;transition:all .2s}
+.toss-btn.on{border-color:var(--accent);color:var(--accent);background:rgba(0,229,118,0.08)}
+.toss-result{margin-top:10px;font-size:12px;color:var(--accent);font-weight:700;min-height:18px;text-align:center}
+
+/* START BTN */
+.start-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--accent),#00c060);color:#000;border:none;border-radius:14px;font-family:'Nunito';font-size:17px;font-weight:900;cursor:pointer;letter-spacing:.5px;margin-top:18px;box-shadow:0 6px 20px rgba(0,229,118,0.3);transition:all .2s}
+.start-btn:active{transform:scale(.98)}
+
+/* TEAM LIST */
+.team-list{display:flex;flex-direction:column;gap:10px}
+.stc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:4px 4px 10px var(--neu-dark),-3px -3px 8px var(--neu-light)}
+.stc-flag{font-size:26px;flex-shrink:0}.stc-info{flex:1;min-width:0}
+.stc-name{font-family:'Bebas Neue';font-size:18px;letter-spacing:2px}
+.stc-meta{font-size:11px;color:var(--muted);font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stc-acts{display:flex;gap:6px;flex-shrink:0}
+.stc-btn{padding:6px 13px;border-radius:10px;border:none;background:var(--card2);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;font-family:'Nunito';transition:all .18s;box-shadow:2px 2px 6px var(--neu-dark),-1px -1px 4px var(--neu-light)}
+.stc-btn:active{transform:scale(.96)}
+.stc-btn.use{color:var(--accent)}.stc-btn.del{color:var(--danger)}.stc-btn.edt{color:var(--accent3)}
+
+/* EVENTS LIST */
+.event-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px 14px;margin-bottom:10px;box-shadow:4px 4px 10px var(--neu-dark),-3px -3px 8px var(--neu-light)}
+.event-hdr{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.event-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.event-icon.tournament{background:rgba(255,215,0,0.12);border:1px solid rgba(255,215,0,0.2)}
+.event-icon.series{background:rgba(77,163,255,0.12);border:1px solid rgba(77,163,255,0.2)}
+.event-icon.league{background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.2)}
+.event-name{font-family:'Bebas Neue';font-size:18px;letter-spacing:1.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.event-meta-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.event-tag{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.5px}
+.event-tag.format{background:rgba(0,229,118,0.1);color:var(--accent);border:1px solid rgba(0,229,118,0.2)}
+.event-tag.type{background:rgba(255,176,32,0.1);color:var(--accent2);border:1px solid rgba(255,176,32,0.2)}
+.event-tag.teams{background:rgba(77,163,255,0.1);color:var(--accent3);border:1px solid rgba(77,163,255,0.2)}
+.event-actions{display:flex;gap:7px}
+.event-btn{flex:1;padding:8px 6px;border-radius:10px;border:none;font-family:'Nunito';font-size:11px;font-weight:800;cursor:pointer;transition:all .18s;text-align:center}
+.event-btn:active{transform:scale(.96)}
+.event-btn.view{background:rgba(0,229,118,0.12);color:var(--accent);border:1px solid rgba(0,229,118,0.25)}
+.event-btn.edit{background:rgba(77,163,255,0.12);color:var(--accent3);border:1px solid rgba(77,163,255,0.25)}
+.event-btn.del{background:rgba(255,64,96,0.12);color:var(--danger);border:1px solid rgba(255,64,96,0.25)}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.65);backdrop-filter:blur(12px);display:none;align-items:flex-end;justify-content:center}
+.modal-bg.open{display:flex}
+.modal-sheet{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-width:480px;padding:20px 22px 36px;animation:sheetUp .32s cubic-bezier(.34,1.2,.64,1);max-height:92dvh;overflow-y:auto}
+.modal-sheet::-webkit-scrollbar{display:none}
+.modal-handle{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 18px;flex-shrink:0}
+.feat-item{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--text2);margin-bottom:8px}
+.feat-icon{font-size:18px}
+
+/* DAYS SCHEDULE */
+.days-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.day-row{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.day-num{font-family:'Bebas Neue';font-size:18px;color:var(--accent);min-width:30px}
+.day-info{flex:1;font-size:12px;font-weight:700;color:var(--text2)}
+.day-del{background:none;border:none;color:var(--danger);font-size:16px;cursor:pointer;padding:4px}
+
+/* TEAM ENTRY WITH ROLES */
+.team-entry{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:6px;display:flex;align-items:flex-start;gap:10px}
+.te-num{font-family:'JetBrains Mono';font-size:13px;color:var(--muted);min-width:22px;padding-top:2px}
+.te-info{flex:1}
+.te-name{font-size:14px;font-weight:800;margin-bottom:3px}
+.te-roles{display:flex;gap:4px;flex-wrap:wrap}
+.te-del{background:none;border:none;color:var(--danger);font-size:15px;cursor:pointer;padding:3px;flex-shrink:0}
+
+/* FIXTURE / MATCH CARD */
+.fixture-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.fixture-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.fixture-round{font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.fixture-status{font-size:9px;font-weight:800;padding:3px 9px;border-radius:20px}
+.fixture-status.live{background:rgba(255,64,96,0.12);color:#ff4060;border:1px solid rgba(255,64,96,0.3);animation:livePulse 1.4s infinite}
+.fixture-status.upcoming{background:rgba(77,163,255,0.1);color:var(--accent3);border:1px solid rgba(77,163,255,0.2)}
+.fixture-status.done{background:rgba(100,100,100,0.1);color:var(--muted);border:1px solid var(--border)}
+.fixture-teams{display:flex;align-items:center;gap:8px}
+.fx-team{flex:1;text-align:center}
+.fx-team-flag{font-size:22px;margin-bottom:3px}
+.fx-team-name{font-family:'Bebas Neue';font-size:15px;letter-spacing:1px;color:var(--text2)}
+.fx-score{font-family:'JetBrains Mono';font-size:14px;font-weight:700;color:var(--accent);margin-top:2px}
+.fx-vs{text-align:center;min-width:36px}
+.fx-vs-text{font-family:'Bebas Neue';font-size:16px;color:var(--muted)}
+.fx-date{font-size:10px;color:var(--muted);font-weight:600;text-align:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+/* KNOCKOUT BRACKET */
+.bracket-wrap{overflow-x:auto;padding:8px 0}
+.bracket-col{display:inline-flex;flex-direction:column;gap:16px;vertical-align:top;min-width:150px;padding:0 8px}
+.bracket-col-lbl{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:8px;border-bottom:1px solid var(--border);padding-bottom:6px}
+.bracket-match{background:var(--card2);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.bracket-team{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);font-size:12px;font-weight:700}
+.bracket-team:last-child{border-bottom:none}
+.bracket-team.winner{color:var(--accent);background:rgba(0,229,118,0.06)}
+.bracket-team-flag{font-size:14px}
+.bracket-score{margin-left:auto;font-family:'JetBrains Mono';font-size:11px;color:var(--accent)}
+/* LEADERBOARD */
+.lb-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(128,128,128,0.07)}
+.lb-row:last-child{border-bottom:none}
+.lb-pos{font-family:'JetBrains Mono';font-size:18px;font-weight:700;min-width:28px;text-align:center}
+.lb-pos.gold{color:var(--gold)}
+.lb-pos.silver{color:#aaa}
+.lb-pos.bronze{color:#cd7f32}
+.lb-flag{font-size:22px}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-family:'Bebas Neue';font-size:17px;letter-spacing:1px}
+.lb-sub{font-size:10px;color:var(--muted);font-weight:600}
+.lb-pts{font-family:'JetBrains Mono';font-size:18px;font-weight:700;color:var(--gold)}
+/* EVENT DETAIL TABS */
+.ev-tab-bar{display:flex;overflow-x:auto;border-bottom:1px solid var(--border);margin-bottom:14px;-webkit-overflow-scrolling:touch}
+.ev-tab-bar::-webkit-scrollbar{display:none}
+.ev-tab-btn{flex-shrink:0;padding:10px 14px;background:none;border:none;border-bottom:2.5px solid transparent;color:var(--muted);font-family:'Nunito';font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;transition:all .15s}
+.ev-tab-btn.on{color:var(--accent);border-bottom-color:var(--accent)}
+.ev-tab-pane{display:none}.ev-tab-pane.on{display:block}
+/* FIXTURES ALL OVERLAY */
+.fixtures-overlay-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}
+.foc-event-lbl{font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--purple);margin-bottom:8px}
+
+.nrr-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.nrr-table th{padding:7px 8px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:1px solid var(--border);background:var(--card2);text-align:center}
+.nrr-table th:first-child{text-align:left}
+.nrr-table td{padding:8px 8px;border-bottom:1px solid rgba(128,128,128,0.07);text-align:center;font-family:'JetBrains Mono'}
+.nrr-table td:first-child{text-align:left;font-family:'Nunito';font-weight:700}
+.nrr-table tr:last-child td{border-bottom:none}
+.nrr-pos{font-family:'JetBrains Mono';font-weight:700;color:var(--gold)}
+.nrr-qualified{color:var(--accent);font-weight:800}
+
+.page-footer{padding:20px;text-align:center;font-size:11px;color:var(--muted);font-weight:600;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.page-footer span{color:var(--accent)}
+.no-items-msg{text-align:center;padding:28px;color:var(--muted);font-size:13px;font-weight:600;line-height:1.6}
+.action-row-btns{display:flex;gap:8px;margin-top:8px}
+.action-row-btns button{flex:1;padding:11px;border-radius:12px;border:none;font-family:'Nunito';font-size:13px;font-weight:800;cursor:pointer;transition:all .18s}
+.action-row-btns button:active{transform:scale(.97)}
+.btn-cancel{background:var(--card2);color:var(--muted);border:1px solid var(--border)!important}
+.btn-save{background:rgba(0,229,118,0.15);color:var(--accent);border:1px solid rgba(0,229,118,0.3)!important}
+.btn-danger{background:rgba(255,64,96,0.12);color:var(--danger);border:1px solid rgba(255,64,96,0.25)!important}
+
+/* ── V5 PROFILE BANNER ───────────────────────────── */
+.profile-banner{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:16px;margin:0 16px 14px;cursor:pointer;transition:all .18s;box-shadow:4px 4px 12px var(--neu-dark,rgba(0,0,0,.3)),-3px -3px 8px var(--neu-light,rgba(255,255,255,.04))}
+.profile-banner:active{transform:scale(.98)}
+.profile-avatar{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:0 3px 10px rgba(0,229,118,0.3)}
+.profile-info{flex:1;min-width:0}
+.profile-name{font-family:'Bebas Neue';font-size:18px;letter-spacing:1.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-sub{font-size:10px;color:var(--muted);font-weight:700;margin-top:1px}
+.profile-badge{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;background:rgba(0,229,118,0.12);color:var(--accent);border:1px solid rgba(0,229,118,0.25);white-space:nowrap}
+
+/* ── V5 FIXTURE MATCH CARD ───────────────────────── */
+.fix-match-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px;transition:border-color .2s}
+.fix-match-card.has-date{border-color:rgba(0,229,118,0.2)}
+.fix-match-card.started{border-color:rgba(255,64,96,0.3);background:rgba(255,64,96,0.03)}
+.fmc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.fmc-round{font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.fmc-status{font-size:9px;font-weight:800;padding:3px 9px;border-radius:20px;border:1px solid}
+.fmc-status.sched{background:rgba(77,163,255,0.1);color:var(--accent3);border-color:rgba(77,163,255,0.25)}
+.fmc-status.unset{background:rgba(255,176,32,0.1);color:var(--accent2);border-color:rgba(255,176,32,0.25)}
+.fmc-status.done{background:rgba(100,100,100,0.08);color:var(--muted);border-color:var(--border)}
+.fmc-teams{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.fmc-team{flex:1;text-align:center}
+.fmc-flag{font-size:24px;margin-bottom:3px}
+.fmc-name{font-family:'Bebas Neue';font-size:15px;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmc-vs{text-align:center;min-width:32px}
+.fmc-vs-txt{font-family:'Bebas Neue';font-size:16px;color:var(--muted);letter-spacing:2px}
+.fmc-date-row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.fmc-date-input{flex:1;background:var(--input-bg);border:1.5px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--text);font-family:'Nunito';font-size:13px;font-weight:600;outline:none;transition:border-color .2s}
+.fmc-date-input:focus{border-color:var(--accent)}
+.fmc-time-input{width:92px;background:var(--input-bg);border:1.5px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--text);font-family:'Nunito';font-size:13px;font-weight:600;outline:none}
+.fmc-start-btn{width:100%;padding:10px;border-radius:12px;background:linear-gradient(135deg,rgba(0,229,118,0.2),rgba(0,229,118,0.1));border:1.5px solid rgba(0,229,118,0.4);color:var(--accent);font-family:'Nunito';font-size:13px;font-weight:800;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px}
+.fmc-start-btn:active{transform:scale(.97)}
+.fmc-start-btn:disabled{opacity:.4;cursor:not-allowed}
+.fmc-start-btn.started{background:rgba(255,64,96,0.1);border-color:rgba(255,64,96,0.3);color:var(--danger)}
+
+/* ── V6 CHAT DOCK — PREMIUM REDESIGN ─────────────────── */
+#chat-dock{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:2000;transition:transform .38s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 -8px 32px rgba(0,0,0,.45))}
+#chat-dock.collapsed{transform:translateX(-50%) translateY(calc(100% - 52px))}
+.chat-dock-handle{height:52px;background:linear-gradient(135deg,#0d1829 0%,#111f35 60%,#0a1520 100%);border:1px solid rgba(77,163,255,0.2);border-bottom:none;border-radius:20px 20px 0 0;display:flex;align-items:center;padding:0 14px;gap:10px;cursor:pointer;position:relative;overflow:hidden}
+.chat-dock-handle::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(77,163,255,0.04),transparent);animation:chatShimmer 3s infinite}
+@keyframes chatShimmer{0%,100%{opacity:0}50%{opacity:1}}
+.chat-dock-icon{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,rgba(77,163,255,0.25),rgba(0,229,118,0.15));display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;border:1px solid rgba(77,163,255,0.2)}
+.chat-dock-title{font-family:'Bebas Neue';font-size:17px;letter-spacing:2px;color:#fff;flex:0 0 auto}
+.chat-dock-event-pill{flex:1;min-width:0;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:3px 10px;font-size:10px;font-weight:700;color:rgba(255,255,255,0.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 4px}
+.chat-dock-unread{background:var(--danger);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:20px;display:none;flex-shrink:0;animation:livePulse .8s infinite}
+.chat-ws-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.chat-ws-dot.live{background:#00e576;box-shadow:0 0 6px rgba(0,229,118,.6)}
+.chat-ws-dot.offline{background:#ff4060}
+.chat-ws-dot.sync{background:#ffb020}
+.chat-dock-chevron{color:rgba(255,255,255,.4);font-size:12px;transition:transform .3s;flex-shrink:0}
+#chat-dock:not(.collapsed) .chat-dock-chevron{transform:rotate(180deg)}
+
+.chat-dock-body{background:#0a0f1e;border:1px solid rgba(77,163,255,0.15);border-bottom:none;display:flex;flex-direction:column;height:380px}
+
+/* PARTICIPANTS BAR */
+.chat-participants-bar{padding:8px 14px;border-bottom:1px solid rgba(255,255,255,0.05);display:flex;align-items:center;gap:8px;overflow-x:auto;flex-shrink:0;-webkit-overflow-scrolling:touch}
+.chat-participants-bar::-webkit-scrollbar{display:none}
+.chat-part-chip{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:20px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);white-space:nowrap;flex-shrink:0;cursor:pointer;transition:all .15s}
+.chat-part-chip:hover{background:rgba(77,163,255,0.12);border-color:rgba(77,163,255,0.3)}
+.chat-part-chip.me{background:rgba(0,229,118,0.08);border-color:rgba(0,229,118,0.25)}
+.chat-part-avatar{font-size:13px}
+.chat-part-info{display:flex;flex-direction:column}
+.chat-part-name{font-size:10px;font-weight:800;color:rgba(255,255,255,.85);line-height:1.1}
+.chat-part-team{font-size:9px;color:rgba(255,255,255,.35);font-weight:600;line-height:1.1}
+
+/* MESSAGES */
+.chat-dock-msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;background:radial-gradient(ellipse at 50% 100%,rgba(77,163,255,0.03) 0%,transparent 60%)}
+.chat-dock-msgs::-webkit-scrollbar{width:3px}
+.chat-dock-msgs::-webkit-scrollbar-thumb{background:rgba(77,163,255,0.2);border-radius:2px}
+
+/* MSG BUBBLES V2 */
+.cm-wrap{display:flex;flex-direction:column;gap:2px;max-width:82%}
+.cm-wrap.mine{align-self:flex-end;align-items:flex-end}
+.cm-wrap.other{align-self:flex-start;align-items:flex-start}
+.cm-header{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+.cm-avatar{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,rgba(0,229,118,.2),rgba(77,163,255,.15));display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.cm-identity{display:flex;flex-direction:column}
+.cm-displayname{font-size:11px;font-weight:800;color:rgba(255,255,255,.8);line-height:1.1}
+.cm-teamline{font-size:9px;color:rgba(255,255,255,.3);font-weight:600;line-height:1.1}
+.cm-bubble{padding:9px 13px;border-radius:14px;font-size:13px;font-weight:600;line-height:1.45;word-break:break-word;position:relative}
+.cm-wrap.mine .cm-bubble{background:linear-gradient(135deg,#00c060,#007a3d);color:#fff;border-radius:14px 14px 4px 14px;box-shadow:0 3px 12px rgba(0,192,96,.2)}
+.cm-wrap.other .cm-bubble{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.08);color:#e8f4ff;border-radius:14px 14px 14px 4px}
+.cm-time{font-size:9px;color:rgba(255,255,255,.25);font-weight:600;margin-top:2px;padding:0 2px}
+.cm-mention{color:#7ec8ff;font-weight:800}
+
+/* DATE DIVIDER */
+.chat-date-divider{display:flex;align-items:center;gap:8px;margin:4px 0}
+.chat-date-divider span{font-size:9px;font-weight:800;letter-spacing:1px;color:rgba(255,255,255,.2);white-space:nowrap}
+.chat-date-divider::before,.chat-date-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.06)}
+
+/* INPUT ROW V2 */
+.chat-dock-input-row{padding:10px 12px;border-top:1px solid rgba(255,255,255,0.06);display:flex;gap:8px;align-items:flex-end;background:#0a0f1e;flex-shrink:0}
+.chat-input-wrap{flex:1;position:relative}
+.chat-dock-input{width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(77,163,255,0.2);border-radius:14px;padding:10px 14px;color:#e8f4ff;font-family:'Nunito';font-size:14px;font-weight:600;outline:none;transition:all .2s;resize:none;min-height:42px;max-height:100px;line-height:1.4}
+.chat-dock-input:focus{border-color:rgba(77,163,255,0.6);background:rgba(77,163,255,0.06);box-shadow:0 0 0 3px rgba(77,163,255,0.08)}
+.chat-dock-input::placeholder{color:rgba(255,255,255,.25)}
+.chat-dock-send{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#00c060,#007a3d);border:none;color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .18s;box-shadow:0 4px 14px rgba(0,192,96,.3)}
+.chat-dock-send:active{transform:scale(.9)}
+.chat-dock-send:hover{background:linear-gradient(135deg,#00d468,#008f45);box-shadow:0 6px 18px rgba(0,192,96,.4)}
+
+/* ── V5 INVITATION INBOX ─────────────────────────── */
+.invite-inbox{background:var(--card);border:1px solid rgba(168,85,247,0.2);border-radius:16px;padding:14px;margin:0 16px 12px}
+.invite-inbox-hdr{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.invite-inbox-count{background:rgba(168,85,247,0.15);color:var(--purple);font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px;border:1px solid rgba(168,85,247,0.3)}
+.invite-item{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px}
+.invite-item-name{font-family:'Bebas Neue';font-size:16px;letter-spacing:1px;margin-bottom:3px}
+.invite-item-meta{font-size:10px;color:var(--muted);font-weight:600;margin-bottom:8px}
+.invite-item-btns{display:flex;gap:6px}
+.inv-btn-acc{flex:1;padding:8px;border-radius:8px;background:rgba(0,229,118,0.12);border:1px solid rgba(0,229,118,0.3);color:var(--accent);font-family:'Nunito';font-size:12px;font-weight:800;cursor:pointer}
+.inv-btn-dec{flex:1;padding:8px;border-radius:8px;background:rgba(255,64,96,0.08);border:1px solid rgba(255,64,96,0.2);color:var(--danger);font-family:'Nunito';font-size:12px;font-weight:800;cursor:pointer}
+
+/* ── SCHEDULE MODE TOGGLE ────────────────────────── */
+.sched-mode-toggle{display:flex;gap:4px;background:var(--card2);border-radius:12px;padding:4px;margin-bottom:14px}
+.sched-mode-btn{flex:1;padding:8px;border-radius:8px;border:none;font-family:'Nunito';font-size:12px;font-weight:800;cursor:pointer;transition:all .18s;background:transparent;color:var(--muted)}
+.sched-mode-btn.on{background:var(--card);color:var(--accent);box-shadow:2px 2px 6px var(--neu-dark,rgba(0,0,0,.3)),-1px -1px 4px var(--neu-light,rgba(255,255,255,.04))}
+</style>
+</head>
+<body>
+
+<div class="page">
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">🏏</div>
+    <div><div class="logo-text">CricLive</div><span class="logo-sub">Home</span></div>
+  </div>
+  <div class="live-strip" id="live-strip">
+    <div class="live-dot-red"></div>
+    <div class="ls-score" id="ls-score">—</div>
+    <div class="ls-detail" id="ls-detail">LIVE</div>
+  </div>
+  <div class="topbar-right">
+    <button class="tb-btn" id="viewer-topbtn" style="display:none" onclick="window.location.href='viewer.html'">📺 Live</button>
+    <button class="tb-btn" onclick="openNotifications()" id="notif-btn" style="position:relative">
+      🔔<span id="notif-badge" style="display:none;position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#ff4060;border:1.5px solid var(--bg)"></span>
+    </button>
+    <button class="tb-btn" onclick="toggleTheme()" id="theme-btn">☀️</button>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS MODAL -->
+<div class="modal-bg" id="notif-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="font-family:'Bebas Neue';font-size:22px;letter-spacing:2px;color:var(--accent);margin-bottom:4px">🔔 NOTIFICATIONS</div>
+    <div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:14px">Match reminders, invitations & updates</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <input id="notif-team-name" placeholder="Enter your team/player name" style="flex:1;background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:'Nunito';font-size:14px;font-weight:600;outline:none;text-transform:uppercase">
+      <button onclick="fetchNotifications()" style="padding:10px 14px;border-radius:10px;background:rgba(0,229,118,0.15);border:1px solid rgba(0,229,118,0.3);color:var(--accent);font-family:'Nunito';font-size:13px;font-weight:800;cursor:pointer">Check</button>
+    </div>
+    <div id="notif-list" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto">
+      <div style="text-align:center;color:var(--muted);font-size:13px;font-weight:600;padding:20px">Enter your team/player name above</div>
+    </div>
+    <button onclick="closeModal('notif-modal')" style="margin-top:16px;width:100%;padding:13px;background:var(--card2);border:1px solid var(--border);border-radius:12px;font-family:Nunito;font-size:14px;font-weight:800;color:var(--muted);cursor:pointer">Close</button>
+  </div>
+</div>
+
+<!-- PLAYER MATCH REMINDER MODAL -->
+<div class="modal-bg" id="reminder-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="font-family:'Bebas Neue';font-size:22px;letter-spacing:2px;color:var(--accent2);margin-bottom:4px">⏰ MATCH REMINDERS</div>
+    <div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:14px">Schedule notifications for players (morning + 1 hour before)</div>
+    <div class="fg"><label>Match Name</label><input id="rem-match-name" placeholder="e.g. PSL Final — Karachi vs Lahore"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fg"><label>Team 1</label><input id="rem-team1" placeholder="Team 1 name" style="text-transform:uppercase"></div>
+      <div class="fg"><label>Team 2</label><input id="rem-team2" placeholder="Team 2 name" style="text-transform:uppercase"></div>
+    </div>
+    <div class="fg"><label>Match Date & Time</label><input id="rem-datetime" type="datetime-local"></div>
+    <div class="action-row-btns">
+      <button class="btn-cancel" onclick="closeModal('reminder-modal')">Cancel</button>
+      <button class="btn-save" onclick="scheduleMatchReminder()">⏰ Set Reminder</button>
+    </div>
+    <div style="margin-top:14px">
+      <div style="font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Scheduled Matches</div>
+      <div id="rem-scheduled-list" style="display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="home-hero" style="padding-bottom:10px">
+  <div class="hero-badge"><span style="width:7px;height:7px;border-radius:50%;background:#ff4060;display:inline-block;animation:livePulse 1.4s infinite"></span>LIVE CRICKET SCORER</div>
+  <div class="hero-title">CRICLIVE</div>
+  <div class="hero-sub">Professional ball-by-ball scoring with broadcast analytics</div>
+</div>
+
+<!-- PROFILE BANNER -->
+<div class="profile-banner" id="profile-banner" onclick="openProfileModal()">
+  <div class="profile-avatar" id="profile-avatar-icon">👤</div>
+  <div class="profile-info">
+    <div class="profile-name" id="profile-display-name">Captain Login / Register</div>
+    <div class="profile-sub" id="profile-display-sub">Login or register to receive invitations &amp; chat</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+    <div class="profile-badge" id="profile-badge" style="display:none">Captain</div>
+    <div id="banner-login-hint" style="display:flex;align-items:center;gap:4px;padding:5px 12px;border-radius:20px;border:1.5px solid rgba(0,229,118,0.35);background:rgba(0,229,118,0.08);color:var(--accent);font-family:'Nunito';font-size:10px;font-weight:800;white-space:nowrap">
+      Login →
+    </div>
+    <button id="captain-logout-btn" onclick="event.stopPropagation();captainLogout()" style="display:none;padding:5px 11px;border-radius:20px;border:1px solid rgba(255,64,96,0.3);background:rgba(255,64,96,0.1);color:var(--danger);font-family:'Nunito';font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap">Logout</button>
+  </div>
+</div>
+
+<!-- INVITATION INBOX (visible when there are pending invites) -->
+<div class="invite-inbox" id="invite-inbox" style="display:none">
+  <div class="invite-inbox-hdr">
+    <span style="font-size:16px">📨</span>
+    <span style="font-family:'Bebas Neue';font-size:16px;letter-spacing:1.5px;color:var(--purple)">TOURNAMENT INVITATIONS</span>
+    <span class="invite-inbox-count" id="invite-inbox-count">0</span>
+  </div>
+  <div id="invite-inbox-list"></div>
+</div>
+
+<div class="quick-grid">
+  <div class="quick-card qc-new" onclick="openSetup()">
+    <div class="qc-icon">🏏</div>
+    <div class="qc-label">New Match</div>
+    <div class="qc-sub">Setup & start scoring</div>
+  </div>
+  <a href="viewer.html" class="quick-card qc-view">
+    <div class="qc-icon">📺</div>
+    <div class="qc-label">Viewer</div>
+    <div class="qc-sub">Watch live stats</div>
+  </a>
+  <div class="quick-card qc-teams" onclick="openTeams()">
+    <div class="qc-icon">👥</div>
+    <div class="qc-label">Teams</div>
+    <div class="qc-sub">Manage saved squads</div>
+  </div>
+  <div class="quick-card qc-events" onclick="openEvents()">
+    <div class="qc-icon">🏆</div>
+    <div class="qc-label">Events</div>
+    <div class="qc-sub">Tournaments &amp; Series</div>
+  </div>
+  <div class="quick-card qc-fixtures" onclick="openFixtures()" style="grid-column:1/-1;flex-direction:row;justify-content:flex-start;padding:16px 18px;gap:14px">
+    <div class="qc-icon" style="background:rgba(255,64,96,0.12);box-shadow:0 3px 12px rgba(255,64,96,0.2);flex-shrink:0">📅</div>
+    <div style="text-align:left">
+      <div class="qc-label" style="font-size:16px">Fixtures &amp; Live Matches</div>
+      <div class="qc-sub" style="text-align:left">All scheduled games &amp; currently running matches</div>
+    </div>
+    <div id="live-matches-badge" style="display:none;margin-left:auto;flex-shrink:0;background:rgba(255,64,96,0.15);border:1px solid rgba(255,64,96,0.35);border-radius:20px;padding:4px 10px;font-size:10px;font-weight:800;color:#ff4060;letter-spacing:1px;display:flex;align-items:center;gap:4px"><span style="width:6px;height:6px;border-radius:50%;background:#ff4060;display:inline-block;animation:livePulse 1.2s infinite"></span>LIVE</div>
+    </div>
+  <div class="quick-card qc-extra" id="resume-card" onclick="window.location.href='dashboard.html'" style="display:none">
+    <div class="qc-icon">▶️</div>
+    <div class="qc-label">Resume</div>
+    <div class="qc-sub">Continue match</div>
+  </div>
+  <div class="quick-card qc-extra" id="about-card" onclick="openAbout()">
+    <div class="qc-icon">⚡</div>
+    <div class="qc-label">About</div>
+    <div class="qc-sub">Features &amp; info</div>
+  </div>
+  <div class="quick-card" style="border-color:rgba(255,176,32,0.2)" onclick="openReminderModal()">
+    <div class="qc-icon" style="background:rgba(255,176,32,0.12);box-shadow:0 3px 12px rgba(255,176,32,0.2)">⏰</div>
+    <div class="qc-label">Reminders</div>
+    <div class="qc-sub">Player match alerts</div>
+  </div>
+</div>
+
+<div class="theme-toggle-row" style="max-width:440px;margin:14px auto 0;width:calc(100% - 32px)">
+  <button class="t-pill" id="tpill-dark" onclick="setTheme('dark')"><div class="t-dot" style="background:#00e576"></div>Dark</button>
+  <button class="t-pill" id="tpill-light" onclick="setTheme('light')"><div class="t-dot" style="background:#00843D"></div>Light</button>
+  <button class="t-pill" id="tpill-google" onclick="setTheme('google')"><div class="t-dot" style="background:#1a73e8"></div>Google</button>
+  <button class="t-pill" id="tpill-ashes" onclick="setTheme('ashes')"><div class="t-dot" style="background:#00843D"></div>Ashes</button>
+</div>
+
+
+<div class="page-footer">Built by <span>Asif Lashari</span> · CricLive v6 · 2026 · <a href="admin.html" style="color:var(--danger);text-decoration:none;font-weight:800">⚙️ Admin</a></div>
+</div>
+
+<!-- ══════ SETUP OVERLAY ══════ -->
+<div class="overlay" id="setup-overlay">
+  <div class="ov-header">
+    <button class="ov-close" onclick="closeSetup()">✕</button>
+    <div class="ov-title">🏏 New Match</div>
+    <div style="font-size:10px;color:rgba(255,255,255,0.4);font-weight:600" id="setup-toss-badge"></div>
+  </div>
+  <div class="ov-body">
+    <div class="s-section">📋 Match Details</div>
+    <div class="setup-grid">
+      <div class="fg">
+        <label>Format</label>
+        <select id="s-type" onchange="applyFormat()">
+          <option value="T20">T20 (20 ov)</option>
+          <option value="ODI">ODI (50 ov)</option>
+          <option value="T10">T10 (10 ov)</option>
+          <option value="Test">Test Match</option>
+          <option value="The Hundred">The Hundred</option>
+          <option value="Custom">Custom</option>
+        </select>
+      </div>
+      <div class="fg"><label>Overs</label><input type="number" id="s-overs" value="20" min="1" max="200" style="text-align:center"></div>
+      <div class="fg span-full"><label>Venue</label><input id="s-venue" value="Wankhede Stadium, Mumbai"></div>
+    </div>
+
+    <div class="s-section">🏏 Team 1 — Batting First</div>
+    <div class="team-card">
+      <div class="team-card-hdr">
+        <div class="team-card-lbl">TEAM 1</div>
+        <select id="s-t1-pick" onchange="applyTeam(1)" style="font-size:12px;padding:5px 8px;background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:Nunito;font-weight:700;outline:none"><option value="">Quick pick...</option></select>
+      </div>
+      <div class="setup-grid">
+        <div class="fg span-full"><label>Team Name</label><input id="s-t1" value="INDIA" oninput="this.value=this.value.toUpperCase();updateSquadList()"></div>
+        <div class="fg"><label>Code</label><input id="s-t1-code" value="IND" maxlength="4" style="text-transform:uppercase"></div>
+        <div class="fg"><label>Flag</label><input id="s-t1f" value="🇮🇳" maxlength="6" style="font-size:20px;text-align:center"></div>
+      </div>
+      <div class="fg"><label>Squad (one per line)</label><textarea id="s-t1-squad" placeholder="Rohit Sharma&#10;Virat Kohli&#10;Jasprit Bumrah..." oninput="updateSquadList()"></textarea></div>
+    </div>
+
+    <div class="s-section">🏏 Team 2 — Bowling First</div>
+    <div class="team-card">
+      <div class="team-card-hdr">
+        <div class="team-card-lbl t2">TEAM 2</div>
+        <select id="s-t2-pick" onchange="applyTeam(2)" style="font-size:12px;padding:5px 8px;background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:Nunito;font-weight:700;outline:none"><option value="">Quick pick...</option></select>
+      </div>
+      <div class="setup-grid">
+        <div class="fg span-full"><label>Team Name</label><input id="s-t2" value="AUSTRALIA" oninput="this.value=this.value.toUpperCase();updateSquadList()"></div>
+        <div class="fg"><label>Code</label><input id="s-t2-code" value="AUS" maxlength="4" style="text-transform:uppercase"></div>
+        <div class="fg"><label>Flag</label><input id="s-t2f" value="🇦🇺" maxlength="6" style="font-size:20px;text-align:center"></div>
+      </div>
+      <div class="fg"><label>Squad (one per line)</label><textarea id="s-t2-squad" placeholder="Pat Cummins&#10;David Warner&#10;Steve Smith..." oninput="updateSquadList()"></textarea></div>
+    </div>
+
+    <div class="s-section">🪙 Toss</div>
+    <div class="toss-box">
+      <div style="font-size:10px;font-weight:800;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Who called?</div>
+      <div class="toss-row">
+        <button class="toss-btn" id="tc-1" onclick="selectCaller(1)">Team 1</button>
+        <button class="toss-btn" id="tc-2" onclick="selectCaller(2)">Team 2</button>
+        <button class="toss-btn" id="th-heads" onclick="callToss('Heads')">Heads</button>
+        <button class="toss-btn" id="th-tails" onclick="callToss('Tails')">Tails</button>
+        <button onclick="flipToss()" style="padding:9px 14px;border-radius:10px;background:linear-gradient(135deg,var(--accent2),var(--gold));border:none;color:#000;font-weight:900;font-family:Nunito;font-size:13px;cursor:pointer">🪙 Flip</button>
+      </div>
+      <div class="toss-result" id="toss-result">—</div>
+    </div>
+
+    <div class="s-section">👤 Opening Players</div>
+    <div class="setup-grid">
+      <div class="fg"><label>Striker (On Strike)</label><input id="s-striker" placeholder="Rohit Sharma" list="squad-datalist"></div>
+      <div class="fg"><label>Non-Striker</label><input id="s-nonstriker" placeholder="Shubman Gill" list="squad-datalist"></div>
+      <div class="fg span-full"><label>Opening Bowler</label><input id="s-bowler" placeholder="Pat Cummins" list="squad-datalist"></div>
+      <div class="fg span-full"><label>Bowler Type</label>
+        <select id="s-bowl-type">
+          <option>Right Arm Fast</option><option>Right Arm Fast-Medium</option><option>Right Arm Medium</option>
+          <option>Left Arm Fast</option><option>Left Arm Medium</option><option>Right Arm Off Spin</option>
+          <option>Right Arm Leg Spin</option><option>Left Arm Orthodox</option><option>Left Arm Chinaman</option>
+        </select>
+      </div>
+    </div>
+    <datalist id="squad-datalist"></datalist>
+
+    <div class="s-section">⚙️ Rules</div>
+    <div class="rule-row">
+      <label class="rule-chip on"><input type="checkbox" checked onchange="this.parentElement.classList.toggle('on',this.checked)">Bowler Limit</label>
+      <label class="rule-chip on"><input type="checkbox" checked onchange="this.parentElement.classList.toggle('on',this.checked)">No Consec. Bowler</label>
+      <label class="rule-chip on"><input type="checkbox" checked onchange="this.parentElement.classList.toggle('on',this.checked)">Free Hit</label>
+      <label class="rule-chip on"><input type="checkbox" checked onchange="this.parentElement.classList.toggle('on',this.checked)">DRS System</label>
+      <label class="rule-chip"><input type="checkbox" onchange="this.parentElement.classList.toggle('on',this.checked)">Strict Wide</label>
+    </div>
+    <div style="margin-top:12px;display:flex;align-items:center;gap:12px">
+      <div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:1px;text-transform:uppercase;white-space:nowrap">Max ov/bowler</div>
+      <input type="number" id="s-bowl-max" value="4" min="1" max="50" style="width:70px;text-align:center;background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:9px;color:var(--text);font-family:'Nunito';font-size:16px;font-weight:700;outline:none">
+    </div>
+
+    <button class="start-btn" onclick="startMatch()">🏏 Start Match →</button>
+  </div>
+</div>
+
+<!-- ══════ TEAMS OVERLAY ══════ -->
+<div class="overlay" id="teams-overlay">
+  <div class="ov-header">
+    <button class="ov-close" onclick="closeTeams()">✕</button>
+    <div class="ov-title">👥 Team Manager</div>
+    <button class="ov-action-btn green" onclick="openAddTeamForm()" id="teams-add-btn">+ Add</button>
+  </div>
+  <div class="ov-body">
+    <!-- ADD/EDIT FORM (hidden by default) -->
+    <div id="team-form-panel" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div style="font-family:'Bebas Neue';font-size:22px;letter-spacing:2px;color:var(--accent)" id="team-form-title">NEW TEAM</div>
+        <button onclick="closeTeamForm()" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer">✕</button>
+      </div>
+      <div class="setup-grid">
+        <div class="fg span-full">
+          <label>Team Name</label>
+          <input id="tm-name" placeholder="e.g. Mumbai Indians" style="text-transform:uppercase">
+        </div>
+        <div class="fg">
+          <label>Code (3-4 letters)</label>
+          <input id="tm-code" placeholder="MUM" maxlength="4" style="text-transform:uppercase">
+        </div>
+        <div class="fg">
+          <label>Flag / Emoji</label>
+          <input id="tm-flag" placeholder="🇮🇳" maxlength="6" style="font-size:20px;text-align:center">
+        </div>
+        <div class="fg span-full">
+          <label>Home Ground</label>
+          <input id="tm-ground" placeholder="Wankhede Stadium, Mumbai">
+        </div>
+      </div>
+
+      <div class="s-section">👑 Key Roles</div>
+      <div class="setup-grid">
+        <div class="fg"><label>Captain</label><input id="tm-captain" placeholder="Player name" list="tm-squad-datalist"></div>
+        <div class="fg"><label>Vice Captain</label><input id="tm-vc" placeholder="Player name" list="tm-squad-datalist"></div>
+        <div class="fg span-full"><label>Wicket Keeper</label><input id="tm-wk" placeholder="Player name" list="tm-squad-datalist"></div>
+      </div>
+
+      <div class="s-section">🏏 Squad (type name, press Enter or comma)</div>
+      <div class="player-tag-wrap" id="squad-tag-wrap" onclick="document.getElementById('tm-squad-input').focus()">
+        <input class="player-tag-input" id="tm-squad-input" placeholder="Add player name…" onkeydown="handlePlayerTagKey(event)" oninput="updateTmSquadDatalist()">
+      </div>
+      <datalist id="tm-squad-datalist"></datalist>
+
+      <div class="s-section">⚡ Team Strength & Roles</div>
+      <div class="fg">
+        <label>Team Strength (1–10)</label>
+        <input type="range" id="tm-strength" min="1" max="10" value="7" oninput="document.getElementById('tm-strength-val').textContent=this.value" style="width:100%;accent-color:var(--accent)">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-top:2px">
+          <span>Weak</span><span id="tm-strength-val" style="color:var(--accent);font-family:'JetBrains Mono'">7</span><span>Elite</span>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Batting Style</label>
+        <select id="tm-bat-style">
+          <option>Aggressive (High RR)</option>
+          <option>Balanced</option>
+          <option>Conservative (Anchor Heavy)</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Bowling Lineup</label>
+        <select id="tm-bowl-style">
+          <option>Pace Dominant</option>
+          <option>Spin Dominant</option>
+          <option>Balanced (Pace + Spin)</option>
+          <option>All-rounder Heavy</option>
+        </select>
+      </div>
+
+      <input type="hidden" id="tm-edit-idx" value="">
+      <div class="action-row-btns">
+        <button class="btn-cancel" onclick="closeTeamForm()">Cancel</button>
+        <button class="btn-save" onclick="saveTeam()">✅ Save Team</button>
+      </div>
+    </div>
+
+    <!-- TEAM LIST -->
+    <div id="teams-list-panel">
+      <div class="team-list" id="team-list-el"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ FIXTURES OVERLAY ══════ -->
+<div class="overlay" id="fixtures-overlay">
+  <div class="ov-header">
+    <button class="ov-close" onclick="closeFixtures()">✕</button>
+    <div class="ov-title">📅 Fixtures &amp; Matches</div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <div style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:700" id="fixtures-match-count"></div>
+      <button onclick="openChatFromFixtures()" style="display:flex;align-items:center;gap:5px;padding:7px 13px;border-radius:20px;border:1px solid rgba(77,163,255,0.4);background:rgba(77,163,255,0.15);color:#7ec8ff;font-family:'Nunito';font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap">
+        💬 <span>Chat</span>
+        <span id="fixtures-chat-unread" style="display:none;background:#ff4060;color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:10px">0</span>
+      </button>
+    </div>
+  </div>
+  <div class="ov-body">
+    <!-- LIVE NOW -->
+    <div id="fixtures-live-section" style="display:none">
+      <div class="s-section" style="color:#ff4060"><span style="width:8px;height:8px;border-radius:50%;background:#ff4060;display:inline-block;animation:livePulse 1.4s infinite;margin-right:4px"></span>Live Now</div>
+      <div id="fixtures-live-list"></div>
+    </div>
+    <!-- NO EVENTS MSG -->
+    <div id="fixtures-no-events" class="no-items-msg" style="display:none">No events found.<br>Create an event with teams and match days first!</div>
+    <!-- ALL FIXTURES BY EVENT -->
+    <div id="fixtures-by-event"></div>
+    <!-- OVERALL LEADERBOARD -->
+    <div id="fixtures-leaderboard-section" style="display:none">
+      <div class="s-section">🏆 Overall Leaderboard</div>
+      <div id="fixtures-leaderboard-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ EVENTS OVERLAY ══════ -->
+<div class="overlay" id="events-overlay">
+  <div class="ov-header">
+    <button class="ov-close" onclick="closeEvents()">✕</button>
+    <div class="ov-title">🏆 Events</div>
+    <button class="ov-action-btn green" onclick="openAddEventForm()" id="events-add-btn">+ Add</button>
+  </div>
+  <div class="ov-body">
+
+    <!-- EVENT ADD/EDIT FORM -->
+    <div id="event-form-panel" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div style="font-family:'Bebas Neue';font-size:22px;letter-spacing:2px;color:var(--gold)" id="event-form-title">NEW EVENT</div>
+        <button onclick="closeEventForm()" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer">✕</button>
+      </div>
+
+      <div class="setup-grid">
+        <div class="fg span-full">
+          <label>Event Name</label>
+          <input id="ev-name" placeholder="e.g. IPL 2026 · Asia Cup · Summer League">
+        </div>
+        <div class="fg">
+          <label>Event Type</label>
+          <select id="ev-type">
+            <option value="tournament">🏆 Tournament</option>
+            <option value="series">🤝 Series / Bilateral</option>
+            <option value="league">⚡ League</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Match Format</label>
+          <select id="ev-format">
+            <option value="T20">T20</option>
+            <option value="ODI">ODI</option>
+            <option value="Test">Test</option>
+            <option value="T10">T10</option>
+            <option value="The Hundred">The Hundred</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Start Date</label>
+          <input type="date" id="ev-start">
+        </div>
+        <div class="fg">
+          <label>End Date</label>
+          <input type="date" id="ev-end">
+        </div>
+        <div class="fg span-full">
+          <label>Venue / Host Country</label>
+          <input id="ev-venue" placeholder="India · Dubai · Multi-venue">
+        </div>
+      </div>
+
+      <div class="s-section">🏟️ Event Structure</div>
+      <div class="fg">
+        <label>Matches per Team (Group Stage)</label>
+        <select id="ev-matches-per-team">
+          <option value="1">1 match only (Knockout / Direct)</option>
+          <option value="2">2 matches each</option>
+          <option value="3" selected>3 matches each</option>
+          <option value="4">4 matches each</option>
+          <option value="5">5 matches each (Full Round Robin)</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div class="fg" id="ev-custom-matches-wrap" style="display:none">
+        <label>Custom Matches Count</label>
+        <input type="number" id="ev-custom-matches" value="3" min="1" max="10">
+      </div>
+      <div class="fg">
+        <label>Qualifier System</label>
+        <select id="ev-qualifier">
+          <option value="direct_sf">Direct Semifinals (Top 4)</option>
+          <option value="quarter_semi">Quarterfinals → Semifinals → Final</option>
+          <option value="top2_final">Top 2 Direct Final</option>
+          <option value="playoff">Playoff System (IPL Style - Top 4)</option>
+          <option value="none">No Knockouts (League Only)</option>
+        </select>
+      </div>
+
+      <div class="s-section">⚖️ Tiebreaker Rules</div>
+      <div class="rule-row" id="ev-rules-row">
+        <label class="rule-chip on"><input type="checkbox" checked onchange="this.parentElement.classList.toggle('on',this.checked)">NRR Applies</label>
+        <label class="rule-chip on"><input type="checkbox" checked onchange="this.parentElement.classList.toggle('on',this.checked)">Head-to-Head</label>
+        <label class="rule-chip"><input type="checkbox" onchange="this.parentElement.classList.toggle('on',this.checked)">DLS Method</label>
+        <label class="rule-chip"><input type="checkbox" onchange="this.parentElement.classList.toggle('on',this.checked)">Super Over Tiebreak</label>
+      </div>
+
+      <div class="s-section">📅 Match Days Schedule</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <input id="ev-day-input" type="date" style="flex:1;background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:10px;color:var(--text);font-family:'Nunito';font-size:14px;font-weight:600;outline:none">
+        <input id="ev-day-note" placeholder="Note (optional)" style="flex:2;background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:'Nunito';font-size:14px;font-weight:600;outline:none">
+        <button onclick="addEventDay()" style="padding:10px 14px;border-radius:10px;background:rgba(0,229,118,0.15);border:1px solid rgba(0,229,118,0.3);color:var(--accent);font-family:'Nunito';font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap">+ Day</button>
+      </div>
+      <div id="ev-days-list" class="days-grid"></div>
+
+      <div class="s-section">👥 Teams in Event</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <select id="ev-team-pick" style="flex:1;background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:'Nunito';font-size:14px;font-weight:600;outline:none">
+          <option value="">— Pick from saved teams —</option>
+        </select>
+        <button onclick="addTeamToEvent()" style="padding:10px 14px;border-radius:10px;background:rgba(77,163,255,0.15);border:1px solid rgba(77,163,255,0.3);color:var(--accent3);font-family:'Nunito';font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap">+ Add</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <input id="ev-custom-team" placeholder="Or type team name…" style="flex:1;background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:'Nunito';font-size:14px;font-weight:600;outline:none;text-transform:uppercase">
+        <button onclick="addCustomTeamToEvent()" style="padding:10px 14px;border-radius:10px;background:rgba(168,85,247,0.15);border:1px solid rgba(168,85,247,0.3);color:var(--purple);font-family:'Nunito';font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap">+ Add</button>
+      </div>
+      <div id="ev-teams-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:6px"></div>
+
+      <input type="hidden" id="ev-edit-idx" value="">
+      <div class="action-row-btns">
+        <button class="btn-cancel" onclick="closeEventForm()">Cancel</button>
+        <button class="btn-save" onclick="saveEvent()">✅ Save Event</button>
+      </div>
+    </div>
+
+    <!-- EVENTS LIST -->
+    <div id="events-list-panel">
+      <div id="events-list-el"></div>
+    </div>
+
+    <!-- EVENT DETAIL VIEW -->
+    <div id="event-detail-panel" style="display:none">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <button onclick="closeEventDetail()" style="width:32px;height:32px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--muted);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center">←</button>
+        <div id="ev-detail-name" style="font-family:'Bebas Neue';font-size:22px;letter-spacing:2px;color:var(--gold);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">EVENT</div>
+      </div>
+      <div id="ev-detail-meta" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
+      <!-- TABS -->
+      <div class="ev-tab-bar" style="overflow-x:auto;display:flex;gap:4px;padding-bottom:2px">
+        <button class="ev-tab-btn on" onclick="evTab('standings',this)">📊 Standings</button>
+        <button class="ev-tab-btn" onclick="evTab('fixtures',this)">📅 Fixtures</button>
+        <button class="ev-tab-btn" onclick="evTab('knockout',this)">⚔️ Knockout</button>
+        <button class="ev-tab-btn" onclick="evTab('leaderboard',this)">🏆 Leaders</button>
+        <button class="ev-tab-btn" onclick="evTab('chat',this)">💬 Chat</button>
+        <button class="ev-tab-btn" onclick="evTab('invites',this)">📨 Invites</button>
+        <button class="ev-tab-btn" onclick="evTab('rules',this)">⚙️ Rules</button>
+      </div>
+      <!-- STANDINGS TAB -->
+      <div class="ev-tab-pane on" id="ev-tab-standings">
+        <div id="ev-standings-wrap">
+          <table class="nrr-table" id="ev-standings-table">
+            <thead><tr><th>#</th><th style="text-align:left">Team</th><th>P</th><th>W</th><th>L</th><th>NRR</th><th>Pts</th></tr></thead>
+            <tbody id="ev-standings-body"></tbody>
+          </table>
+        </div>
+        <div id="ev-qual-legend" style="margin-top:10px;font-size:11px;color:var(--muted);font-weight:600;padding:0 2px"></div>
+      </div>
+      <!-- FIXTURES TAB -->
+      <div class="ev-tab-pane" id="ev-tab-fixtures">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div style="font-size:11px;color:var(--muted);font-weight:700">Schedule fixtures manually or let system auto-assign dates</div>
+        </div>
+        <div class="sched-mode-toggle">
+          <button class="sched-mode-btn on" id="sched-btn-auto" onclick="setSchedMode('auto',this)">🗓 Auto-Schedule</button>
+          <button class="sched-mode-btn" id="sched-btn-manual" onclick="setSchedMode('manual',this)">✏️ Manual Dates</button>
+        </div>
+        <div id="sched-auto-controls" style="background:var(--card2);border-radius:12px;padding:12px;margin-bottom:12px">
+          <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Auto-Schedule Settings</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+            <div class="fg" style="margin:0"><label>Start Date</label><input type="date" id="sched-start-date" style="font-size:14px"></div>
+            <div class="fg" style="margin:0"><label>Default Time</label><input type="time" id="sched-default-time" value="15:00" style="font-size:14px"></div>
+          </div>
+          <div class="fg" style="margin:0 0 8px">
+            <label>Days between matches</label>
+            <select id="sched-gap-days" style="font-size:14px">
+              <option value="1">Every day</option>
+              <option value="2" selected>Every 2 days</option>
+              <option value="3">Every 3 days</option>
+              <option value="7">Weekly</option>
+            </select>
+          </div>
+          <button onclick="autoScheduleFixtures()" style="width:100%;padding:10px;background:rgba(0,229,118,0.15);border:1px solid rgba(0,229,118,0.3);border-radius:10px;color:var(--accent);font-family:'Nunito';font-size:13px;font-weight:800;cursor:pointer">🗓 Generate Schedule</button>
+        </div>
+        <div id="sched-manual-hint" style="display:none;background:rgba(77,163,255,0.06);border:1px solid rgba(77,163,255,0.15);border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:11px;color:var(--accent3);font-weight:700">
+          ✏️ Set date and time for each fixture individually below
+        </div>
+        <div id="ev-fixtures-list"></div>
+      </div>
+      <!-- KNOCKOUT TAB -->
+      <div class="ev-tab-pane" id="ev-tab-knockout">
+        <div id="ev-knockout-bracket">
+          <div class="no-items-msg">Knockout bracket generates once enough results are in.<br>Set up qualifier system and add team results first.</div>
+        </div>
+      </div>
+      <!-- LEADERBOARD TAB -->
+      <div class="ev-tab-pane" id="ev-tab-leaderboard">
+        <div class="card" style="overflow:hidden;margin-bottom:12px">
+          <div class="card-hd" style="background:linear-gradient(135deg,var(--gold),var(--accent2));padding:10px 14px">
+            <span style="font-size:12px;font-weight:800;color:#000;letter-spacing:1px">🏆 TOURNAMENT LEADERBOARD</span>
+          </div>
+          <div id="ev-leaderboard-list"></div>
+        </div>
+        <div id="ev-mvp-section"></div>
+      </div>
+      <!-- CHAT TAB -->
+      <div class="ev-tab-pane" id="ev-tab-chat">
+        <div style="background:var(--card);border:1px solid rgba(77,163,255,0.2);border-radius:16px;padding:16px;margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,rgba(77,163,255,0.2),rgba(0,229,118,0.15));display:flex;align-items:center;justify-content:center;font-size:20px">💬</div>
+            <div>
+              <div style="font-family:'Bebas Neue';font-size:18px;letter-spacing:1.5px">EVENT CHATROOM</div>
+              <div style="font-size:10px;color:var(--muted);font-weight:600" id="ev-chat-room-label">Loading…</div>
+            </div>
+            <div id="chat-online-dot" style="margin-left:auto;width:9px;height:9px;border-radius:50%;background:#888;flex-shrink:0;box-shadow:0 0 6px #888" title="Server status"></div>
+          </div>
+          <div style="font-size:12px;color:var(--text2);font-weight:600;background:var(--card2);border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.5">
+            Discuss match rules, registration fees, and team management. Use <span style="color:var(--accent3);font-weight:800">@username</span> to mention captains directly.
+          </div>
+          <button onclick="openChatDockForEvent()" style="width:100%;padding:12px;background:linear-gradient(135deg,rgba(77,163,255,0.15),rgba(0,229,118,0.1));border:1.5px solid rgba(77,163,255,0.3);border-radius:12px;color:var(--accent3);font-family:'Nunito';font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
+            💬 Open Chat Window
+            <span style="font-size:10px;background:rgba(77,163,255,0.15);padding:2px 8px;border-radius:10px;color:var(--accent3)">Chat Dock ↓</span>
+          </button>
+        </div>
+        <!-- Recent messages preview -->
+        <div style="font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Recent Messages</div>
+        <div id="ev-chat-preview" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto">
+          <div style="text-align:center;color:var(--muted);font-size:12px;padding:16px">No messages yet</div>
+        </div>
+      </div>
+
+      <!-- INVITATIONS TAB -->
+      <div class="ev-tab-pane" id="ev-tab-invites">
+        <!-- Send Invitations -->
+        <div style="background:var(--card);border:1px solid rgba(168,85,247,0.2);border-radius:16px;overflow:hidden;margin-bottom:12px">
+          <div style="padding:12px 14px;background:linear-gradient(135deg,rgba(168,85,247,0.1),rgba(77,163,255,0.06));border-bottom:1px solid rgba(168,85,247,0.15);display:flex;align-items:center;gap:8px">
+            <span style="font-size:18px">📨</span>
+            <div>
+              <div style="font-family:'Bebas Neue';font-size:16px;letter-spacing:1.5px;color:var(--purple)">SEND INVITATIONS</div>
+              <div style="font-size:10px;color:var(--muted);font-weight:600">Invite registered teams. Only captains can accept.</div>
+            </div>
+          </div>
+          <div style="padding:12px 14px">
+            <div style="margin-bottom:10px">
+              <label style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px">Your Organizer Name</label>
+              <input id="ev-invite-organizer" placeholder="Your username or name" style="width:100%;background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:'Nunito';font-size:14px;font-weight:600;outline:none">
+            </div>
+            <div id="ev-invite-teams-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px"></div>
+            <button onclick="inviteAllTeams()" style="width:100%;padding:11px;background:rgba(168,85,247,0.15);border:1px solid rgba(168,85,247,0.3);border-radius:12px;color:var(--purple);font-family:'Nunito';font-size:13px;font-weight:800;cursor:pointer">📨 Invite All Teams</button>
+          </div>
+        </div>
+
+        <!-- Check My Invitations -->
+        <div style="background:var(--card);border:1px solid rgba(255,176,32,0.2);border-radius:16px;overflow:hidden">
+          <div style="padding:12px 14px;background:linear-gradient(135deg,rgba(255,176,32,0.08),rgba(255,215,0,0.05));border-bottom:1px solid rgba(255,176,32,0.15);display:flex;align-items:center;gap:8px">
+            <span style="font-size:18px">🏏</span>
+            <div>
+              <div style="font-family:'Bebas Neue';font-size:16px;letter-spacing:1.5px;color:var(--accent2)">MY INVITATIONS</div>
+              <div style="font-size:10px;color:var(--muted);font-weight:600" id="inv-check-auto-label">Checking for your team…</div>
+            </div>
+          </div>
+          <div style="padding:12px 14px">
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+              <input id="ev-check-team" placeholder="Your team name" style="flex:1;background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text);font-family:'Nunito';font-size:14px;font-weight:600;outline:none;text-transform:uppercase">
+              <button onclick="checkMyInvitations()" style="padding:9px 14px;border-radius:10px;background:rgba(255,176,32,0.15);border:1px solid rgba(255,176,32,0.3);color:var(--accent2);font-family:'Nunito';font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap">Check</button>
+            </div>
+            <div id="ev-my-invitations" style="display:flex;flex-direction:column;gap:8px">
+              <div style="text-align:center;color:var(--muted);font-size:12px;padding:10px">Enter your team name to check invitations</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RULES TAB -->
+      <div class="ev-tab-pane" id="ev-tab-rules">
+        <div id="ev-rules-summary" style="background:var(--card2);border-radius:12px;padding:14px;font-size:13px;color:var(--text2);font-weight:600;line-height:1.8;margin-bottom:12px"></div>
+        <div class="s-section">📅 Schedule</div>
+        <div id="ev-schedule-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ PROFILE REGISTRATION MODAL ══════ -->
+<div class="modal-bg" id="profile-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="profile-modal-title" style="font-family:'Bebas Neue';font-size:26px;letter-spacing:2px;color:var(--accent);margin-bottom:2px">👤 CAPTAIN LOGIN / REGISTER</div>
+    <div id="profile-modal-subtitle" style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:14px">Login with existing account or register as new captain</div>
+
+    <!-- LOGIN / REGISTER TABS -->
+    <div style="display:flex;gap:0;margin-bottom:16px;background:var(--card2);border-radius:12px;padding:3px;border:1px solid var(--border)" id="reg-steps-wrap">
+      <button id="tab-login-btn" onclick="switchProfileTab('login')" style="flex:1;padding:8px 12px;border-radius:9px;border:none;font-family:'Nunito';font-size:12px;font-weight:800;cursor:pointer;transition:all .2s;background:var(--accent);color:#000">🔑 Login</button>
+      <button id="tab-register-btn" onclick="switchProfileTab('register')" style="flex:1;padding:8px 12px;border-radius:9px;border:none;font-family:'Nunito';font-size:12px;font-weight:800;cursor:pointer;transition:all .2s;background:transparent;color:var(--muted)">✍️ Register</button>
+    </div>
+    <!-- LOGIN PANE -->
+    <div id="profile-login-pane" style="display:block">
+      <div class="fg">
+        <label>Username</label>
+        <input id="login-username" placeholder="Your captain username" style="text-transform:lowercase" oninput="this.value=this.value.replace(/\s/g,'_').toLowerCase()">
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Your captain password" onkeydown="if(event.key==='Enter')captainLogin()">
+      </div>
+      <div id="login-error" style="display:none;color:var(--danger);font-size:12px;font-weight:700;margin-bottom:10px;padding:8px 12px;background:rgba(255,64,96,0.08);border-radius:8px;border:1px solid rgba(255,64,96,0.2)"></div>
+      <button onclick="captainLogin()" style="width:100%;padding:13px;background:linear-gradient(135deg,var(--accent),#00b050);color:#000;border:none;border-radius:12px;font-family:'Nunito';font-size:14px;font-weight:800;cursor:pointer;margin-bottom:10px">🔑 Login</button>
+      <div style="text-align:center;font-size:11px;color:var(--muted);font-weight:600">No account? <button onclick="switchProfileTab('register')" style="background:none;border:none;color:var(--accent3);font-weight:800;cursor:pointer;font-family:'Nunito';font-size:11px">Register →</button></div>
+    </div>
+
+    <!-- STEP 1: Team must exist notice -->
+    <div id="reg-team-required-notice" style="display:none;background:rgba(255,176,32,0.08);border:1px solid rgba(255,176,32,0.25);border-radius:12px;padding:12px 14px;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:800;color:var(--accent2);margin-bottom:4px">⚠️ Create Your Team First</div>
+      <div style="font-size:11px;color:var(--text2);font-weight:600;line-height:1.6">A captain must be attached to a team. Please build your team in the <strong>Teams</strong> section before registering as captain.</div>
+      <button onclick="closeModal('profile-modal');openTeams()" style="margin-top:10px;width:100%;padding:10px;background:rgba(255,176,32,0.15);border:1px solid rgba(255,176,32,0.3);border-radius:10px;color:var(--accent2);font-family:'Nunito';font-size:12px;font-weight:800;cursor:pointer">👥 Go Build Your Team →</button>
+    </div>
+
+    <div id="reg-form-wrap" style="display:none">
+      <!-- REGISTER PANE -->
+      <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:rgba(0,229,118,0.06);border:1px solid rgba(0,229,118,0.15);border-radius:8px;margin-bottom:12px" id="reg-steps-progress">
+        <div id="reg-step1-badge" style="display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;background:rgba(0,229,118,0.15);border:1px solid rgba(0,229,118,0.3);font-size:9px;font-weight:800;color:var(--accent)">✓ Team Built</div>
+        <div style="width:16px;height:1px;background:var(--border)"></div>
+        <div id="reg-step2-badge" style="display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;background:rgba(77,163,255,0.12);border:1px solid rgba(77,163,255,0.25);font-size:9px;font-weight:800;color:var(--accent3)">2 Register</div>
+      </div>
+      <div class="fg">
+        <label>Username <span style="color:var(--accent)">*</span></label>
+        <input id="prof-username" placeholder="e.g. asif_captain" style="text-transform:lowercase" oninput="this.value=this.value.replace(/\s/g,'_').toLowerCase()">
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">Used in chat mentions (@username) and invitations. No spaces.</div>
+      </div>
+      <div class="fg">
+        <label>Password <span style="color:var(--accent)">*</span></label>
+        <input type="password" id="prof-password" placeholder="Set your captain password">
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">Used to log in and manage your team dashboard.</div>
+      </div>
+      <div class="fg">
+        <label>Display Name</label>
+        <input id="prof-displayname" placeholder="e.g. Asif Lashari">
+      </div>
+      <div class="fg">
+        <label>Your Team <span style="color:var(--accent)">*</span></label>
+        <select id="prof-team" style="font-size:15px">
+          <option value="">— Select your team —</option>
+        </select>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px" id="prof-team-hint"></div>
+      </div>
+      <div class="fg">
+        <label>Role</label>
+        <select id="prof-role">
+          <option value="captain">Captain ©</option>
+          <option value="vice_captain">Vice Captain</option>
+          <option value="player">Player</option>
+          <option value="organizer">Event Organizer</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Avatar Emoji</label>
+        <input id="prof-avatar" placeholder="🏏" maxlength="4" style="font-size:24px;text-align:center;width:80px">
+      </div>
+
+      <div id="prof-registered-teams" style="margin-bottom:14px;display:none">
+        <div style="font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Registered Captains</div>
+        <div id="prof-reg-list" style="display:flex;flex-direction:column;gap:6px;max-height:120px;overflow-y:auto"></div>
+      </div>
+
+      <div class="action-row-btns">
+        <button class="btn-cancel" onclick="closeModal('profile-modal')">Close</button>
+        <button class="btn-save" onclick="saveProfile()">✅ Register Captain</button>
+      </div>
+      <button onclick="captainLogout()" id="captain-clear-btn" style="margin-top:8px;width:100%;padding:10px;background:rgba(255,64,96,0.06);border:1px solid rgba(255,64,96,0.2);border-radius:12px;color:var(--danger);font-family:Nunito;font-size:12px;font-weight:700;cursor:pointer">🚪 Logout / Clear Profile</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ CHAT DOCK V6 ══════ -->
+<div id="chat-dock" class="collapsed">
+  <div class="chat-dock-handle" onclick="toggleChatDock()">
+    <div class="chat-dock-icon">💬</div>
+    <div class="chat-dock-title">CHAT</div>
+    <div class="chat-dock-event-pill" id="chat-dock-event-name">Select an event to start chatting</div>
+    <div class="chat-dock-unread" id="chat-dock-unread">0</div>
+    <div class="chat-ws-dot offline" id="chat-dock-ws-dot"></div>
+    <div class="chat-dock-chevron">▲</div>
+  </div>
+  <div class="chat-dock-body">
+    <!-- PARTICIPANTS BAR -->
+    <div class="chat-participants-bar" id="chat-participants-bar">
+      <div style="font-size:9px;font-weight:800;letter-spacing:1px;color:rgba(255,255,255,.2);white-space:nowrap;flex-shrink:0">ONLINE</div>
+      <div id="chat-participants-list" style="display:flex;gap:6px"></div>
+    </div>
+    <!-- MESSAGES -->
+    <div class="chat-dock-msgs" id="chat-dock-msgs">
+      <div class="chat-date-divider"><span>TODAY</span></div>
+      <div style="text-align:center;color:rgba(255,255,255,.2);font-size:12px;font-weight:600;padding:20px">
+        Open an Event → Chat tab to start
+      </div>
+    </div>
+    <!-- INPUT ROW -->
+    <div class="chat-dock-input-row">
+      <div class="chat-input-wrap">
+        <input class="chat-dock-input" id="chat-dock-input" placeholder="Message… (@mention captain)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();dockSendMsg()}" oninput="handleChatMention(this)">
+      </div>
+      <button class="chat-dock-send" onclick="dockSendMsg()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- MENTION AUTOCOMPLETE -->
+<div id="mention-dropdown" style="display:none;position:fixed;background:#0d1829;border:1px solid rgba(77,163,255,0.2);border-radius:14px;padding:6px;z-index:3000;box-shadow:0 8px 32px rgba(0,0,0,.6);max-height:220px;overflow-y:auto;backdrop-filter:blur(12px)"></div>
+
+<!-- ══════ ABOUT MODAL ══════ -->
+<div class="modal-bg" id="about-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="font-family:'Bebas Neue';font-size:28px;letter-spacing:3px;color:var(--accent);margin-bottom:2px">🏏 CRICLIVE v6</div>
+    <div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:14px">Professional Cricket Scoring Suite · Built by Asif Lashari · 2026</div>
+    <div style="font-size:9px;font-weight:800;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;text-transform:uppercase">Scoring & Live</div>
+    <div class="feat-item"><span class="feat-icon">🎛</span>Ball-by-ball live scoring with commentary</div>
+    <div class="feat-item"><span class="feat-icon">📺</span>Live broadcast viewer — multi-match support</div>
+    <div class="feat-item"><span class="feat-icon">🏏</span>Wagon wheel, shot map, field visualiser</div>
+    <div class="feat-item"><span class="feat-icon">📊</span>Manhattan, Worm, Win Predictor, Wagon Wheel</div>
+    <div class="feat-item"><span class="feat-icon">↩</span>Undo last ball — full history stack</div>
+    <div style="font-size:9px;font-weight:800;letter-spacing:1.5px;color:var(--muted);margin:10px 0 8px;text-transform:uppercase">Organisation</div>
+    <div class="feat-item"><span class="feat-icon">🏆</span>Events: Tournaments, Series, Leagues, T20/ODI/Test</div>
+    <div class="feat-item"><span class="feat-icon">📅</span>Fixture scheduling, auto-generate, knockout bracket</div>
+    <div class="feat-item"><span class="feat-icon">👥</span>Team manager — squad, WK, Captain, VC, stats</div>
+    <div class="feat-item"><span class="feat-icon">📨</span>Invite system — captains accept/decline per event</div>
+    <div class="feat-item"><span class="feat-icon">🪙</span>Coin toss with animated flip</div>
+    <div style="font-size:9px;font-weight:800;letter-spacing:1.5px;color:var(--muted);margin:10px 0 8px;text-transform:uppercase">Users & Roles</div>
+    <div class="feat-item"><span class="feat-icon">⚙️</span>Admin dashboard — full control panel</div>
+    <div class="feat-item"><span class="feat-icon">🖊</span>Scorer accounts — per-event credentials</div>
+    <div class="feat-item"><span class="feat-icon">👑</span>Captain login & registration with team link</div>
+    <div class="feat-item"><span class="feat-icon">💬</span>Live chat with @mentions, team identity, participants</div>
+    <div style="font-size:9px;font-weight:800;letter-spacing:1.5px;color:var(--muted);margin:10px 0 8px;text-transform:uppercase">Tech</div>
+    <div class="feat-item"><span class="feat-icon">🎨</span>4 themes: Dark · Light · Google · Ashes</div>
+    <div class="feat-item"><span class="feat-icon">📡</span>WebSocket server — python3 server.py</div>
+    <div class="feat-item"><span class="feat-icon">💾</span>Full offline mode via localStorage fallback</div>
+    <button onclick="closeAbout()" style="margin-top:16px;width:100%;padding:13px;background:var(--card2);border:1px solid var(--border);border-radius:12px;font-family:Nunito;font-size:14px;font-weight:800;color:var(--muted);cursor:pointer">Close</button>
+  </div>
+</div>
+
+<script>
+// ─── THEME ─────────────────────────────────────
+const THEMES = ['dark','light','google','ashes'];
+let currentTheme = localStorage.getItem('cric-theme') || 'dark';
+if (!THEMES.includes(currentTheme)) currentTheme = 'dark';
+const THEME_ICONS = {dark:'☀️', light:'🌙', google:'🔵', ashes:'🟡'};
+function setTheme(t) {
+  if (!THEMES.includes(t)) t = 'dark';
+  currentTheme = t;
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('cric-theme', t);
+  document.getElementById('theme-btn').textContent = THEME_ICONS[t] || '☀️';
+  document.querySelectorAll('.t-pill').forEach(b => b.classList.toggle('on', b.id === 'tpill-' + t));
+}
+function toggleTheme() {
+  const idx = (THEMES.indexOf(currentTheme) + 1) % THEMES.length;
+  setTheme(THEMES[idx]);
+}
+setTheme(currentTheme);
+
+// ─── NAVIGATION ─────────────────────────────────
+function openSetup(){document.getElementById('setup-overlay').classList.add('open');refreshPicklists();updateSquadList()}
+function closeSetup(){document.getElementById('setup-overlay').classList.remove('open')}
+function openTeams(){document.getElementById('teams-overlay').classList.add('open');closeTeamForm();renderTeamList()}
+function closeTeams(){document.getElementById('teams-overlay').classList.remove('open')}
+function openEvents(){document.getElementById('events-overlay').classList.add('open');closeEventForm();closeEventDetail();renderEventList()}
+function closeEvents(){document.getElementById('events-overlay').classList.remove('open')}
+function openFixtures(){document.getElementById('fixtures-overlay').classList.add('open');renderFixturesAll()}
+function closeFixtures(){document.getElementById('fixtures-overlay').classList.remove('open')}
+function renderAllFixtures(){
+  const events=getEvents();const body=document.getElementById('fixtures-body');const empty=document.getElementById('fixtures-empty-msg');
+  if(!events.length){empty.style.display='block';return;}
+  empty.style.display='none';
+  // Check for live match
+  const liveState=localStorage.getItem('cricketMatchState');let liveHtml='';
+  if(liveState){try{const m=JSON.parse(liveState);if(m.status&&m.status!=='Setup'&&m.status!=='Finished'){
+    const t1=m.team1||{};const t2=m.team2||{};
+    liveHtml=`<div style="background:rgba(255,64,96,0.08);border:1.5px solid rgba(255,64,96,0.3);border-radius:14px;padding:14px;margin-bottom:16px">
+    <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px"><span style="width:7px;height:7px;border-radius:50%;background:#ff4060;display:inline-block;animation:livePulse 1.2s infinite"></span><span style="font-size:10px;font-weight:800;letter-spacing:2px;color:#ff4060;text-transform:uppercase">LIVE NOW</span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div style="text-align:center;flex:1"><div style="font-family:'Bebas Neue';font-size:22px;letter-spacing:1px">${t1.flag||'🏏'} ${t1.name||'T1'}</div><div style="font-family:'JetBrains Mono';font-size:18px;font-weight:700;color:var(--accent)">${t1.runs||0}/${t1.wickets||0}</div><div style="font-size:10px;color:var(--muted)">(${t1.overs||'0.0'} ov)</div></div>
+      <div style="text-align:center"><div style="font-family:'Bebas Neue';font-size:14px;color:var(--muted)">VS</div><div style="font-size:9px;font-weight:800;color:var(--accent);letter-spacing:.5px;text-transform:uppercase">${m.status}</div></div>
+      <div style="text-align:center;flex:1"><div style="font-family:'Bebas Neue';font-size:22px;letter-spacing:1px">${t2.flag||'🏏'} ${t2.name||'T2'}</div><div style="font-family:'JetBrains Mono';font-size:18px;font-weight:700;color:var(--text2)">${t2.runs||0}/${t2.wickets||0}</div><div style="font-size:10px;color:var(--muted)">${t2.balls>0?`(${t2.overs||'0.0'} ov)`:'Yet to bat'}</div></div>
+    </div>
+    <a href="dashboard.html" style="display:block;margin-top:12px;padding:10px;background:rgba(255,64,96,0.15);border:1px solid rgba(255,64,96,0.3);border-radius:10px;text-align:center;text-decoration:none;color:var(--danger);font-size:12px;font-weight:800">▶ Go to Scorer →</a>
+    </div>`;
+  }}catch(e){}}
+  let evHtml='';
+  events.forEach(ev=>{
+    const icon=ev.type==='tournament'?'🏆':ev.type==='series'?'🤝':'⚡';
+    const matches=generateFixtures(ev);
+    evHtml+=`<div style="margin-bottom:16px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <span style="font-size:18px">${icon}</span>
+      <div style="flex:1"><div style="font-family:'Bebas Neue';font-size:16px;letter-spacing:1.5px">${ev.name}</div>
+      <div style="font-size:10px;color:var(--muted);font-weight:600">${ev.format} · ${ev.teams.length} teams</div></div>
+      <span style="padding:3px 9px;border-radius:20px;font-size:9px;font-weight:800;background:rgba(0,229,118,0.1);color:var(--accent);border:1px solid rgba(0,229,118,0.2)">${matches.length} matches</span>
+    </div>`;
+    if(matches.length){
+      matches.slice(0,8).forEach(m=>{
+        const dateStr=m.date?new Date(m.date).toLocaleDateString('en',{month:'short',day:'numeric'}):'TBD';
+        evHtml+=`<div class="fixtures-overlay-card">
+        <div class="foc-event-lbl">${ev.name} · ${dateStr}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div style="flex:1;text-align:center"><div style="font-family:'Bebas Neue';font-size:15px;letter-spacing:1px">${m.t1flag} ${m.t1}</div></div>
+          <div style="text-align:center;padding:4px 10px;background:var(--card);border-radius:8px;border:1px solid var(--border)"><div style="font-family:'Bebas Neue';font-size:12px;color:var(--muted)">VS</div><div style="font-size:9px;font-weight:800;color:var(--muted);letter-spacing:.5px">${ev.format}</div></div>
+          <div style="flex:1;text-align:center"><div style="font-family:'Bebas Neue';font-size:15px;letter-spacing:1px">${m.t2flag} ${m.t2}</div></div>
+        </div></div>`;
+      });
+      if(matches.length>8) evHtml+=`<div style="text-align:center;font-size:11px;color:var(--muted);padding:6px 0">+${matches.length-8} more matches</div>`;
+    } else {
+      evHtml+=`<div style="text-align:center;font-size:12px;color:var(--muted);padding:12px">No fixtures generated yet.<br><span style="font-size:10px;opacity:.7">Add at least 2 teams to the event.</span></div>`;
+    }
+    evHtml+='</div>';
+  });
+  body.innerHTML=liveHtml+evHtml;
+}
+function generateFixtures(ev){
+  if(!ev.teams||ev.teams.length<2)return[];
+  const teams=ev.teams;const fixtures=[];
+  const mpt=ev.matchesPerTeam||1;
+  // Round-robin for league/tournament, or just one round for series
+  if(ev.type==='series'){
+    // Single series: team1 vs team2 multiple times
+    const t1=teams[0],t2=teams[1]||teams[0];
+    for(let i=0;i<mpt;i++){
+      const day=ev.days&&ev.days[i]?ev.days[i].date:null;
+      fixtures.push({t1:t1.name,t1flag:t1.flag||'🏏',t2:t2.name,t2flag:t2.flag||'🏏',date:day,match:i+1});
+    }
+  } else {
+    // Round robin
+    for(let i=0;i<teams.length;i++){
+      for(let j=i+1;j<teams.length;j++){
+        for(let r=0;r<Math.max(1,Math.ceil(mpt/(teams.length-1)));r++){
+          const dayIdx=fixtures.length;
+          const day=ev.days&&ev.days[dayIdx]?ev.days[dayIdx].date:null;
+          fixtures.push({t1:teams[i].name,t1flag:teams[i].flag||'🏏',t2:teams[j].name,t2flag:teams[j].flag||'🏏',date:day});
+        }
+      }
+    }
+  }
+  return fixtures;
+}
+function openAbout(){document.getElementById('about-modal').classList.add('open')}
+function closeAbout(){document.getElementById('about-modal').classList.remove('open')}
+document.getElementById('about-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeAbout()});
+
+// ─── FORMAT ─────────────────────────────────────
+const FMT={T20:20,ODI:50,T10:10,'The Hundred':100,Test:90,Custom:20};
+function applyFormat(){const t=document.getElementById('s-type').value;document.getElementById('s-overs').value=FMT[t]||20}
+
+// ─── TEAM MANAGER ────────────────────────────────
+async function getTeams(){
+  try{ const r=await fetch(`${API}/api/teams`); return r.ok?await r.json():[]; }catch{return[];}
+}
+async function saveTeams(t){ console.debug('saveTeams() — use POST /api/teams'); }
+
+// Player Tag Input
+let _squadTags = [];
+function handlePlayerTagKey(e) {
+  const inp = document.getElementById('tm-squad-input');
+  const val = inp.value.trim();
+  if ((e.key === 'Enter' || e.key === ',') && val) {
+    e.preventDefault();
+    addPlayerTag(val.replace(/,$/,'').trim());
+    inp.value = '';
+  } else if (e.key === 'Backspace' && !inp.value && _squadTags.length) {
+    removePlayerTag(_squadTags.length - 1);
+  }
+}
+function addPlayerTag(name) {
+  if (!name || _squadTags.includes(name)) return;
+  _squadTags.push(name);
+  renderPlayerTags();
+  updateCaptainDatalist();
+}
+function removePlayerTag(idx) {
+  _squadTags.splice(idx, 1);
+  renderPlayerTags();
+  updateCaptainDatalist();
+}
+function renderPlayerTags() {
+  const wrap = document.getElementById('squad-tag-wrap');
+  const inp = document.getElementById('tm-squad-input');
+  // Remove old tags
+  wrap.querySelectorAll('.player-tag').forEach(t => t.remove());
+  // Re-insert tags before input
+  _squadTags.forEach((name, i) => {
+    const tag = document.createElement('div');
+    tag.className = 'player-tag';
+    tag.innerHTML = `<span>${name}</span><button class="player-tag-del" onclick="removePlayerTag(${i})">×</button>`;
+    wrap.insertBefore(tag, inp);
+  });
+}
+function updateTmSquadDatalist() {
+  const inp = document.getElementById('tm-squad-input');
+  const val = inp.value.toLowerCase();
+  // autocomplete from existing squad
+  const dl = document.getElementById('tm-squad-datalist');
+  const saved = getTeams().flatMap(t => t.squad || []);
+  dl.innerHTML = saved.filter(n => n.toLowerCase().includes(val) && !_squadTags.includes(n))
+    .slice(0, 8).map(n => `<option value="${n}">`).join('');
+}
+function updateCaptainDatalist() {
+  const dl = document.getElementById('tm-squad-datalist');
+  dl.innerHTML = _squadTags.map(n => `<option value="${n}">`).join('');
+}
+
+function renderTeamList() {
+  const el = document.getElementById('team-list-el');
+  const teams = getTeams();
+  if (!teams.length) {
+    el.innerHTML = '<div class="no-items-msg" style="padding:40px 16px">No teams saved yet.<br><span style="font-size:12px;opacity:.7">Tap <b>+ Add</b> to create your first team.</span></div>';
+    return;
+  }
+  // Get registered captains for each team
+  let v6Captains = {};
+  try{ v6Captains = JSON.parse(localStorage.getItem('criclive_v6_captains')||'{}'); }catch{}
+  const capByTeam = {};
+  Object.values(v6Captains).forEach(c => { if(c.teamName) capByTeam[c.teamName] = c; });
+  getRegisteredCaptains().forEach(c => { if(c.teamName && !capByTeam[c.teamName]) capByTeam[c.teamName] = c; });
+
+  const totalPlayers = teams.reduce((s,t) => s + (t.squad||[]).length, 0);
+
+  el.innerHTML = `
+    <div class="tt-summary-bar">
+      <div>Teams <span>${teams.length}</span></div>
+      <div style="width:1px;height:16px;background:var(--border)"></div>
+      <div>Players <span>${totalPlayers}</span></div>
+      <div style="width:1px;height:16px;background:var(--border)"></div>
+      <div>Captains <span>${Object.keys(capByTeam).length}</span></div>
+    </div>
+    <div class="team-table-wrap">
+      <table class="team-table">
+        <thead>
+          <tr>
+            <th style="width:42px"></th>
+            <th>Team</th>
+            <th>Captain</th>
+            <th style="text-align:center">Squad</th>
+            <th style="text-align:right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${teams.map((t, i) => {
+            const cap = capByTeam[t.name];
+            const strength = t.strength || 7;
+            const squadLen = (t.squad||[]).length;
+            const capName = cap ? cap.displayName || cap.username : (t.captain || '—');
+            const capRole = cap ? (cap.role === 'captain' ? 'Captain ©' : cap.role === 'vice_captain' ? 'VC' : cap.role) : (t.captain ? 'Assigned' : '');
+            const isRegistered = !!cap;
+            return `<tr>
+              <td><div class="tt-flag">${t.flag||'🏏'}</div></td>
+              <td class="tt-name-col">
+                <div class="tt-name">${t.name}</div>
+                <div style="display:flex;align-items:center;gap:5px;margin-top:2px">
+                  <span class="tt-code">${t.code||'—'}</span>
+                  ${t.ground?`<span class="tt-ground">${t.ground}</span>`:''}
+                </div>
+                <div class="tt-strength-bar" title="Strength: ${strength}/10"><div class="tt-strength-fill" style="width:${strength*10}%"></div></div>
+              </td>
+              <td class="tt-captain-col">
+                ${isRegistered
+                  ? `<div class="tt-captain-name">${capName}</div><div class="tt-captain-role">${capRole}</div><div class="tt-reg-badge" style="margin-top:3px">✓ Registered</div>`
+                  : capName !== '—'
+                    ? `<div class="tt-captain-name">${capName}</div><div style="font-size:9px;color:var(--accent2);font-weight:700">Not registered</div>`
+                    : `<div style="font-size:11px;color:var(--muted)">—</div>`
+                }
+              </td>
+              <td class="tt-squad-count">${squadLen}<div style="font-size:8px;color:var(--muted);font-weight:600;font-family:'Nunito'">players</div></td>
+              <td>
+                <div class="tt-actions">
+                  <button class="tt-btn use" onclick="useTeamInSetup(${i})" title="Use in match setup">▶ Use</button>
+                  <button class="tt-btn edit" onclick="editTeamForm(${i})" title="Edit team">✏️</button>
+                  <button class="tt-btn del" onclick="deleteTeam(${i})" title="Delete team">✕</button>
+                </div>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+function openAddTeamForm() {
+  _squadTags = [];
+  renderPlayerTags();
+  ['tm-name','tm-code','tm-flag','tm-ground','tm-captain','tm-vc','tm-wk'].forEach(id => { const e = document.getElementById(id); if(e) e.value = ''; });
+  document.getElementById('tm-strength').value = 7;
+  document.getElementById('tm-strength-val').textContent = '7';
+  document.getElementById('tm-edit-idx').value = '';
+  document.getElementById('team-form-title').textContent = 'NEW TEAM';
+  document.getElementById('team-form-panel').style.display = 'block';
+  document.getElementById('teams-list-panel').style.display = 'none';
+  document.getElementById('teams-add-btn').style.display = 'none';
+}
+function closeTeamForm() {
+  document.getElementById('team-form-panel').style.display = 'none';
+  document.getElementById('teams-list-panel').style.display = 'block';
+  document.getElementById('teams-add-btn').style.display = '';
+}
+function editTeamForm(i) {
+  const t = getTeams()[i]; if (!t) return;
+  _squadTags = t.squad ? [...t.squad] : [];
+  renderPlayerTags();
+  document.getElementById('tm-name').value = t.name || '';
+  document.getElementById('tm-code').value = t.code || '';
+  document.getElementById('tm-flag').value = t.flag || '';
+  document.getElementById('tm-ground').value = t.ground || '';
+  document.getElementById('tm-captain').value = t.captain || '';
+  document.getElementById('tm-vc').value = t.vc || '';
+  document.getElementById('tm-wk').value = t.wk || '';
+  document.getElementById('tm-strength').value = t.strength || 7;
+  document.getElementById('tm-strength-val').textContent = t.strength || 7;
+  document.getElementById('tm-bat-style').value = t.batStyle || 'Balanced';
+  document.getElementById('tm-bowl-style').value = t.bowlStyle || 'Balanced (Pace + Spin)';
+  document.getElementById('tm-edit-idx').value = i;
+  document.getElementById('team-form-title').textContent = 'EDIT TEAM';
+  document.getElementById('team-form-panel').style.display = 'block';
+  document.getElementById('teams-list-panel').style.display = 'none';
+  document.getElementById('teams-add-btn').style.display = 'none';
+  updateCaptainDatalist();
+}
+function saveTeam() {
+  const name = document.getElementById('tm-name').value.trim().toUpperCase();
+  if (!name) { alert('Enter team name'); return; }
+  const inp = document.getElementById('tm-squad-input');
+  if (inp.value.trim()) addPlayerTag(inp.value.trim());
+  const team = {
+    name,
+    code: (document.getElementById('tm-code').value.trim().toUpperCase().substring(0,4) || name.substring(0,3)),
+    flag: document.getElementById('tm-flag').value.trim() || '🏏',
+    ground: document.getElementById('tm-ground').value.trim(),
+    captain: document.getElementById('tm-captain').value.trim(),
+    vc: document.getElementById('tm-vc').value.trim(),
+    wk: document.getElementById('tm-wk').value.trim(),
+    squad: [..._squadTags],
+    strength: parseInt(document.getElementById('tm-strength').value) || 7,
+    batStyle: document.getElementById('tm-bat-style').value,
+    bowlStyle: document.getElementById('tm-bowl-style').value,
+  };
+  const teams = getTeams();
+  const idx = document.getElementById('tm-edit-idx').value;
+  if (idx !== '') teams[parseInt(idx)] = team; else teams.push(team);
+  saveTeams(teams); closeTeamForm(); renderTeamList(); refreshPicklists(); refreshEventTeamPick();
+}
+function deleteTeam(i) { if (!confirm('Delete this team?')) return; const t = getTeams(); t.splice(i,1); saveTeams(t); renderTeamList(); refreshPicklists(); refreshEventTeamPick(); }
+function useTeamInSetup(i) { const t = getTeams()[i]; if(!t) return; closeTeams(); openSetup(); applyTeamData(1,t); }
+function applyTeamData(slot, t) {
+  document.getElementById(`s-t${slot}`).value = t.name;
+  document.getElementById(`s-t${slot}f`).value = t.flag || '';
+  if (t.code) document.getElementById(`s-t${slot}-code`).value = t.code;
+  if (t.ground) document.getElementById('s-venue').value = t.ground;
+  if (t.squad) document.getElementById(`s-t${slot}-squad`).value = t.squad.join('\n');
+  updateSquadList();
+}
+function applyTeam(slot) { const sel = document.getElementById(`s-t${slot}-pick`); const t = getTeams()[parseInt(sel.value)]; if(!t) return; applyTeamData(slot,t); sel.value = ''; }
+function refreshPicklists() {
+  const teams = getTeams();
+  const opts = '<option value="">Quick pick...</option>' + teams.map((t,i) => `<option value="${i}">${t.flag || ''} ${t.name}</option>`).join('');
+  ['s-t1-pick','s-t2-pick'].forEach(id => { const el = document.getElementById(id); if(el) el.innerHTML = opts; });
+}
+function updateSquadList() {
+  const s1 = (document.getElementById('s-t1-squad').value || '').split('\n').map(n=>n.trim()).filter(Boolean);
+  const s2 = (document.getElementById('s-t2-squad').value || '').split('\n').map(n=>n.trim()).filter(Boolean);
+  const all = [...new Set([...s1,...s2])];
+  const dl = document.getElementById('squad-datalist');
+  if (dl) dl.innerHTML = all.map(p => `<option value="${p}">`).join('');
+}
+
+// ─── EVENTS MANAGER ──────────────────────────────
+// v7: API-backed helpers — no localStorage for relational data
+const API = '';
+function _getToken() { return sessionStorage.getItem('cl_token') || ''; }
+
+async function getEvents() {
+  try {
+    const r = await fetch(`${API}/api/events`);
+    return r.ok ? await r.json() : [];
+  } catch { return []; }
+}
+async function saveEvents(ev) {
+  console.debug('saveEvents() — create via POST /api/events per event');
+}
+
+let _evDays = [];
+let _evTeams = [];
+
+function refreshEventTeamPick() {
+  const teams = getTeams();
+  const sel = document.getElementById('ev-team-pick');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— Pick from saved teams —</option>' +
+    teams.map((t,i) => `<option value="${i}">${t.flag || ''} ${t.name}</option>`).join('');
+}
+
+document.getElementById('ev-matches-per-team').addEventListener('change', function() {
+  document.getElementById('ev-custom-matches-wrap').style.display = this.value === 'custom' ? 'block' : 'none';
+});
+
+function addEventDay() {
+  const d = document.getElementById('ev-day-input').value;
+  const note = document.getElementById('ev-day-note').value.trim();
+  if (!d) return;
+  _evDays.push({date:d, note});
+  _evDays.sort((a,b) => a.date.localeCompare(b.date));
+  document.getElementById('ev-day-input').value = '';
+  document.getElementById('ev-day-note').value = '';
+  renderEvDays();
+}
+function removeEvDay(i) { _evDays.splice(i,1); renderEvDays(); }
+function renderEvDays() {
+  const el = document.getElementById('ev-days-list');
+  if (!_evDays.length) { el.innerHTML = ''; return; }
+  el.innerHTML = _evDays.map((d,i) => {
+    const fmt = new Date(d.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+    return `<div class="day-row"><div class="day-num">${i+1}</div><div class="day-info"><b>${fmt}</b>${d.note ? ' — '+d.note : ''}</div><button class="day-del" onclick="removeEvDay(${i})">×</button></div>`;
+  }).join('');
+}
+
+function addTeamToEvent() {
+  const sel = document.getElementById('ev-team-pick');
+  const t = getTeams()[parseInt(sel.value)];
+  if (!t) return;
+  if (_evTeams.find(e => e.name === t.name)) return;
+  _evTeams.push({name: t.name, flag: t.flag || '🏏', p:0, w:0, l:0, nr:0, pts:0, rf:0, rb:0, oa:0, ob:0});
+  sel.value = '';
+  renderEvTeams();
+}
+function addCustomTeamToEvent() {
+  const inp = document.getElementById('ev-custom-team');
+  const name = inp.value.trim().toUpperCase();
+  if (!name) return;
+  if (_evTeams.find(e => e.name === name)) return;
+  _evTeams.push({name, flag:'🏏', p:0, w:0, l:0, nr:0, pts:0, rf:0, rb:0, oa:0, ob:0});
+  inp.value = '';
+  renderEvTeams();
+}
+function removeEvTeam(i) { _evTeams.splice(i,1); renderEvTeams(); }
+function renderEvTeams() {
+  const el = document.getElementById('ev-teams-list');
+  if (!_evTeams.length) { el.innerHTML = ''; return; }
+  el.innerHTML = _evTeams.map((t,i) => `
+    <div class="day-row">
+      <div style="font-size:20px">${t.flag}</div>
+      <div class="day-info"><b>${t.name}</b></div>
+      <button class="day-del" onclick="removeEvTeam(${i})">×</button>
+    </div>`).join('');
+}
+
+function openAddEventForm() {
+  _evDays = []; _evTeams = [];
+  renderEvDays(); renderEvTeams();
+  ['ev-name','ev-venue','ev-day-input','ev-day-note','ev-custom-team'].forEach(id => { const e=document.getElementById(id); if(e) e.value=''; });
+  document.getElementById('ev-edit-idx').value = '';
+  document.getElementById('event-form-title').textContent = 'NEW EVENT';
+  document.getElementById('ev-type').value = 'tournament';
+  document.getElementById('ev-format').value = 'T20';
+  document.getElementById('ev-matches-per-team').value = '3';
+  document.getElementById('ev-qualifier').value = 'direct_sf';
+  document.getElementById('event-form-panel').style.display = 'block';
+  document.getElementById('events-list-panel').style.display = 'none';
+  document.getElementById('event-detail-panel').style.display = 'none';
+  document.getElementById('events-add-btn').style.display = 'none';
+  refreshEventTeamPick();
+  // Set today's date
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('ev-start').value = today;
+  document.getElementById('ev-end').value = today;
+}
+function closeEventForm() {
+  document.getElementById('event-form-panel').style.display = 'none';
+  document.getElementById('events-list-panel').style.display = 'block';
+  document.getElementById('event-detail-panel').style.display = 'none';
+  document.getElementById('events-add-btn').style.display = '';
+}
+function saveEvent() {
+  const name = document.getElementById('ev-name').value.trim();
+  if (!name) { alert('Enter event name'); return; }
+  const rulesChips = document.querySelectorAll('#ev-rules-row .rule-chip');
+  const ruleLabels = ['NRR Applies','Head-to-Head','DLS Method','Super Over Tiebreak'];
+  const rules = {};
+  rulesChips.forEach((c,i) => { rules[ruleLabels[i]] = c.classList.contains('on'); });
+  const matchCount = document.getElementById('ev-matches-per-team').value === 'custom'
+    ? parseInt(document.getElementById('ev-custom-matches').value) || 3
+    : parseInt(document.getElementById('ev-matches-per-team').value) || 3;
+  const ev = {
+    name,
+    type: document.getElementById('ev-type').value,
+    format: document.getElementById('ev-format').value,
+    start: document.getElementById('ev-start').value,
+    end: document.getElementById('ev-end').value,
+    venue: document.getElementById('ev-venue').value.trim(),
+    matchesPerTeam: matchCount,
+    qualifier: document.getElementById('ev-qualifier').value,
+    rules,
+    days: [..._evDays],
+    teams: [..._evTeams],
+  };
+  const events = getEvents();
+  const idx = document.getElementById('ev-edit-idx').value;
+  if (idx !== '') events[parseInt(idx)] = ev; else events.push(ev);
+  saveEvents(events); closeEventForm(); renderEventList();
+}
+function deleteEvent(i) { if (!confirm('Delete this event?')) return; const ev = getEvents(); ev.splice(i,1); saveEvents(ev); renderEventList(); }
+function editEventForm(i) {
+  const ev = getEvents()[i]; if (!ev) return;
+  _evDays = ev.days ? [...ev.days] : [];
+  _evTeams = ev.teams ? JSON.parse(JSON.stringify(ev.teams)) : [];
+  renderEvDays(); renderEvTeams();
+  document.getElementById('ev-name').value = ev.name || '';
+  document.getElementById('ev-type').value = ev.type || 'tournament';
+  document.getElementById('ev-format').value = ev.format || 'T20';
+  document.getElementById('ev-start').value = ev.start || '';
+  document.getElementById('ev-end').value = ev.end || '';
+  document.getElementById('ev-venue').value = ev.venue || '';
+  document.getElementById('ev-matches-per-team').value = String(ev.matchesPerTeam) || '3';
+  document.getElementById('ev-qualifier').value = ev.qualifier || 'direct_sf';
+  const rulesChips = document.querySelectorAll('#ev-rules-row .rule-chip');
+  const ruleLabels = ['NRR Applies','Head-to-Head','DLS Method','Super Over Tiebreak'];
+  if (ev.rules) {
+    rulesChips.forEach((c,i) => c.classList.toggle('on', !!ev.rules[ruleLabels[i]]));
+  }
+  document.getElementById('ev-edit-idx').value = i;
+  document.getElementById('event-form-title').textContent = 'EDIT EVENT';
+  document.getElementById('event-form-panel').style.display = 'block';
+  document.getElementById('events-list-panel').style.display = 'none';
+  document.getElementById('event-detail-panel').style.display = 'none';
+  document.getElementById('events-add-btn').style.display = 'none';
+  refreshEventTeamPick();
+}
+
+const EV_TYPE_ICONS = { tournament:'🏆', series:'🤝', league:'⚡' };
+const EV_QUALIFIER_LABELS = {
+  direct_sf: 'Top 4 → Direct SF',
+  quarter_semi: 'QF → SF → Final',
+  top2_final: 'Top 2 → Final',
+  playoff: 'IPL-Style Playoffs',
+  none: 'League Only'
+};
+
+function renderEventList() {
+  const el = document.getElementById('events-list-el');
+  const events = getEvents();
+  if (!events.length) {
+    el.innerHTML = `<div class="no-items-msg">No events yet.<br>Tap <b>+ Add</b> to create a Tournament, ODI Series, or Test Series!</div>`;
+    return;
+  }
+  el.innerHTML = events.map((ev, i) => {
+    const icon = EV_TYPE_ICONS[ev.type] || '🏆';
+    const start = ev.start ? new Date(ev.start).toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : '—';
+    const end = ev.end ? new Date(ev.end).toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : '—';
+    return `<div class="event-card">
+      <div class="event-hdr">
+        <div class="event-icon ${ev.type || 'tournament'}">${icon}</div>
+        <div class="event-name">${ev.name}</div>
+      </div>
+      <div class="event-meta-row">
+        <span class="event-tag format">${ev.format || 'T20'}</span>
+        <span class="event-tag type">${EV_QUALIFIER_LABELS[ev.qualifier] || 'Tournament'}</span>
+        <span class="event-tag teams">${(ev.teams || []).length} teams</span>
+        <span class="event-tag" style="background:rgba(255,64,96,0.1);color:var(--danger);border:1px solid rgba(255,64,96,0.2)">${start} – ${end}</span>
+      </div>
+      <div class="event-actions">
+        <button class="event-btn view" onclick="openEventDetail(${i})">📊 Standings</button>
+        <button class="event-btn edit" onclick="editEventForm(${i})">✏️ Edit</button>
+        <button class="event-btn del" onclick="deleteEvent(${i})">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+
+
+function renderKnockoutBracket(ev) {
+  const el = document.getElementById('ev-knockout-bracket');
+  const teams = ev.teams || [];
+  const sorted = [...teams].sort((a,b) => (b.pts - a.pts) || (b.nrr||0) - (a.nrr||0));
+  if (ev.qualifier === 'none' || sorted.length < 2) {
+    el.innerHTML = '<div class="no-items-msg">This event has no knockout stage.</div>'; return;
+  }
+  const qualifier = ev.qualifier || 'direct_sf';
+  let html = '<div style="overflow-x:auto;padding-bottom:8px"><div style="display:inline-flex;gap:0;align-items:flex-start;min-width:100%">';
+  if (qualifier === 'top2_final') {
+    const q = sorted.slice(0,2);
+    html += `<div class="bracket-col">
+      <div class="bracket-col-lbl">🏆 FINAL</div>
+      ${bracketMatch(q[0]||null, q[1]||null, 'Final')}
+    </div>`;
+  } else if (qualifier === 'direct_sf') {
+    const q = sorted.slice(0,4);
+    html += `<div class="bracket-col">
+      <div class="bracket-col-lbl">⚔️ SEMI-FINALS</div>
+      ${bracketMatch(q[0]||null, q[3]||null, 'SF 1')}
+      ${bracketMatch(q[1]||null, q[2]||null, 'SF 2')}
+    </div>
+    <div class="bracket-col">
+      <div class="bracket-col-lbl">🏆 FINAL</div>
+      ${bracketMatch(null, null, 'Final')}
+    </div>`;
+  } else if (qualifier === 'playoff') {
+    const q = sorted.slice(0,4);
+    html += `<div class="bracket-col">
+      <div class="bracket-col-lbl">Q1 / Q2</div>
+      ${bracketMatch(q[0]||null, q[1]||null, 'Q1')}
+      ${bracketMatch(q[2]||null, q[3]||null, 'Eliminator')}
+    </div>
+    <div class="bracket-col">
+      <div class="bracket-col-lbl">Q2 / EL</div>
+      ${bracketMatch(null, null, 'Q2')}
+    </div>
+    <div class="bracket-col">
+      <div class="bracket-col-lbl">🏆 FINAL</div>
+      ${bracketMatch(null, null, 'Final')}
+    </div>`;
+  } else if (qualifier === 'quarter_semi') {
+    const q = sorted.slice(0,8);
+    html += `<div class="bracket-col">
+      <div class="bracket-col-lbl">QF</div>
+      ${bracketMatch(q[0]||null,q[7]||null,'QF1')}${bracketMatch(q[1]||null,q[6]||null,'QF2')}
+      ${bracketMatch(q[2]||null,q[5]||null,'QF3')}${bracketMatch(q[3]||null,q[4]||null,'QF4')}
+    </div>
+    <div class="bracket-col">
+      <div class="bracket-col-lbl">SF</div>
+      ${bracketMatch(null,null,'SF1')}${bracketMatch(null,null,'SF2')}
+    </div>
+    <div class="bracket-col">
+      <div class="bracket-col-lbl">🏆 Final</div>
+      ${bracketMatch(null,null,'Final')}
+    </div>`;
+  }
+  html += '</div></div>';
+  el.innerHTML = html;
+}
+
+function bracketMatch(t1, t2, label) {
+  const t1name = t1 ? `${t1.flag||'🏏'} ${t1.name}` : '— TBD';
+  const t2name = t2 ? `${t2.flag||'🏏'} ${t2.name}` : '— TBD';
+  const t1pts = t1 ? `${t1.pts||0}pts` : '';
+  const t2pts = t2 ? `${t2.pts||0}pts` : '';
+  return `<div class="bracket-match" style="margin-bottom:10px">
+    <div style="font-size:8px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:4px 10px;background:var(--card);border-bottom:1px solid var(--border)">${label}</div>
+    <div class="bracket-team ${t1&&t1.pts>=(t2?t2.pts:0)?'winner':''}">
+      <span class="bracket-team-flag">${t1?t1.flag||'🏏':'—'}</span>
+      <span style="flex:1;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t1?t1.name:'TBD'}</span>
+      ${t1pts?`<span class="bracket-score">${t1pts}</span>`:''}
+    </div>
+    <div class="bracket-team ${t2&&t2.pts>(t1?t1.pts:0)?'winner':''}">
+      <span class="bracket-team-flag">${t2?t2.flag||'🏏':'—'}</span>
+      <span style="flex:1;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t2?t2.name:'TBD'}</span>
+      ${t2pts?`<span class="bracket-score">${t2pts}</span>`:''}
+    </div>
+  </div>`;
+}
+
+function closeEventDetail() {
+  document.getElementById('event-detail-panel').style.display = 'none';
+  document.getElementById('events-list-panel').style.display = 'block';
+  document.getElementById('events-add-btn').style.display = '';
+}
+
+// ── FIXTURES ALL OVERLAY ──
+function renderFixturesAll() {
+  const events = getEvents();
+  // Check live match state
+  const liveState = localStorage.getItem('cricketMatchState');
+  let liveHtml = '';
+  const liveSection = document.getElementById('fixtures-live-section');
+  if (liveState) {
+    try {
+      const m = JSON.parse(liveState);
+      if (m.status && m.status !== 'Setup' && m.status !== 'Finished') {
+        const t1 = m.team1||{}; const t2 = m.team2||{};
+        liveSection.style.display = 'block';
+        document.getElementById('fixtures-live-badge').style.display = 'inline-block';
+        document.getElementById('fixtures-live-list').innerHTML = `
+          <div class="fixture-card" style="border-color:rgba(255,64,96,0.4)">
+            <div class="fixture-hdr">
+              <span class="fixture-round">${m.format||'T20'} · ${m.overs||20} overs</span>
+              <span class="fixture-status live">● LIVE</span>
+            </div>
+            <div class="fixture-teams">
+              <div class="fx-team">
+                <div class="fx-team-flag">${t1.flag||'🏏'}</div>
+                <div class="fx-team-name">${t1.name||'T1'}</div>
+                <div class="fx-score" style="color:var(--accent)">${(t1.runs||0)}/${t1.wickets||0}</div>
+                <div style="font-size:10px;color:var(--muted)">${t1.overs||'0.0'} ov</div>
+              </div>
+              <div class="fx-vs"><div class="fx-vs-text">VS</div><div style="font-size:9px;font-weight:800;color:var(--accent);">${m.status||''}</div></div>
+              <div class="fx-team">
+                <div class="fx-team-flag">${t2.flag||'🏏'}</div>
+                <div class="fx-team-name">${t2.name||'T2'}</div>
+                <div class="fx-score" style="color:var(--text2)">${t2.balls>0?`${t2.runs||0}/${t2.wickets||0}`:'Yet to bat'}</div>
+                ${t2.balls>0?`<div style="font-size:10px;color:var(--muted)">${t2.overs||'0.0'} ov</div>`:''}
+              </div>
+            </div>
+            <a href="dashboard.html" style="display:block;margin-top:10px;padding:9px;background:rgba(255,64,96,0.1);border:1px solid rgba(255,64,96,0.25);border-radius:10px;text-align:center;text-decoration:none;color:var(--danger);font-size:12px;font-weight:800">▶ Go to Scorer →</a>
+          </div>`;
+      } else { liveSection.style.display = 'none'; document.getElementById('fixtures-live-badge').style.display = 'none'; }
+    } catch(e) { liveSection.style.display = 'none'; }
+  } else { liveSection.style.display = 'none'; document.getElementById('fixtures-live-badge').style.display = 'none'; }
+
+  const noEventsEl = document.getElementById('fixtures-no-events');
+  const byEventEl = document.getElementById('fixtures-by-event');
+  const lbSection = document.getElementById('fixtures-leaderboard-section');
+  
+  if (!events.length) {
+    noEventsEl.style.display = 'block'; byEventEl.innerHTML = ''; lbSection.style.display = 'none';
+    document.getElementById('fixtures-match-count').textContent = '';
+    return;
+  }
+  noEventsEl.style.display = 'none';
+  let totalMatches = 0;
+  let allTeamStats = {};
+  let evHtml = '';
+  events.forEach((ev, evIdx) => {
+    const icon = ev.type==='tournament'?'🏆':ev.type==='series'?'🤝':'⚡';
+    const fixtures = generateFixtures(ev);
+    totalMatches += fixtures.length;
+    // Accumulate leaderboard across all events
+    (ev.teams||[]).forEach(t => {
+      if (!allTeamStats[t.name]) allTeamStats[t.name] = {name:t.name, flag:t.flag||'🏏', pts:0, w:0, l:0, evs:0};
+      allTeamStats[t.name].pts += (t.pts||0);
+      allTeamStats[t.name].w += (t.w||0);
+      allTeamStats[t.name].l += (t.l||0);
+      allTeamStats[t.name].evs += 1;
+    });
+    evHtml += `<div style="margin-bottom:18px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:10px 12px;background:var(--card2);border-radius:12px;border:1px solid var(--border)">
+        <span style="font-size:20px">${icon}</span>
+        <div style="flex:1">
+          <div style="font-family:'Bebas Neue';font-size:17px;letter-spacing:1.5px">${ev.name}</div>
+          <div style="font-size:10px;color:var(--muted);font-weight:600">${ev.format} · ${(ev.teams||[]).length} teams · ${fixtures.length} matches</div>
+        </div>
+        <button onclick="openEvents();setTimeout(()=>openEventDetail(${evIdx}),50)" style="padding:6px 12px;border-radius:10px;background:rgba(0,229,118,0.1);border:1px solid rgba(0,229,118,0.25);color:var(--accent);font-family:'Nunito';font-size:11px;font-weight:800;cursor:pointer">View →</button>
+      </div>`;
+    if (fixtures.length) {
+      fixtures.slice(0,5).forEach(m => {
+        const dateStr = m.date ? new Date(m.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : 'TBD';
+        evHtml += `<div class="fixture-card">
+          <div class="fixture-hdr">
+            <span class="fixture-round">${dateStr}</span>
+            <span class="fixture-status upcoming">${ev.format}</span>
+          </div>
+          <div class="fixture-teams">
+            <div class="fx-team"><div class="fx-team-flag">${m.t1flag}</div><div class="fx-team-name">${m.t1}</div></div>
+            <div class="fx-vs"><div class="fx-vs-text">VS</div></div>
+            <div class="fx-team"><div class="fx-team-flag">${m.t2flag}</div><div class="fx-team-name">${m.t2}</div></div>
+          </div>
+        </div>`;
+      });
+      if (fixtures.length > 5) evHtml += `<div style="text-align:center;font-size:11px;color:var(--muted);padding:4px 0;margin-bottom:4px">+${fixtures.length-5} more · <button onclick="openEvents();setTimeout(()=>openEventDetail(${evIdx}),50)" style="background:none;border:none;color:var(--accent3);font-weight:700;cursor:pointer;font-family:Nunito">See all →</button></div>`;
+    } else {
+      evHtml += '<div style="text-align:center;font-size:12px;color:var(--muted);padding:10px">Add 2+ teams to generate fixtures</div>';
+    }
+    evHtml += '</div>';
+  });
+  byEventEl.innerHTML = evHtml;
+  document.getElementById('fixtures-match-count').textContent = totalMatches + ' matches';
+
+  // Overall leaderboard across events
+  const allSorted = Object.values(allTeamStats).sort((a,b) => b.pts - a.pts);
+  if (allSorted.length > 1) {
+    lbSection.style.display = 'block';
+    document.getElementById('fixtures-leaderboard-list').innerHTML = `<div class="card" style="overflow:hidden">` +
+      allSorted.slice(0,10).map((t,pos) => {
+        const medal = pos===0?'🥇':pos===1?'🥈':pos===2?'🥉':'';
+        const posClass = pos===0?'gold':pos===1?'silver':pos===2?'bronze':'';
+        return `<div class="lb-row">
+          <div class="lb-pos ${posClass}">${medal||pos+1}</div>
+          <div class="lb-flag">${t.flag}</div>
+          <div class="lb-info"><div class="lb-name">${t.name}</div><div class="lb-sub">${t.evs} event${t.evs>1?'s':''} · ${t.w}W ${t.l}L</div></div>
+          <div class="lb-pts">${t.pts}<span style="font-size:10px;color:var(--muted);font-weight:600"> pts</span></div>
+        </div>`;
+      }).join('') + '</div>';
+  } else {
+    lbSection.style.display = 'none';
+  }
+}
+
+// ─── TOSS ─────────────────────────────────────
+let _caller=null,_call=null,_tossNote=null;
+function selectCaller(n){_caller=n;document.getElementById('tc-1').classList.toggle('on',n===1);document.getElementById('tc-2').classList.toggle('on',n===2)}
+function callToss(c){_call=c;document.getElementById('th-heads').classList.toggle('on',c==='Heads');document.getElementById('th-tails').classList.toggle('on',c==='Tails')}
+function flipToss(){
+  if(!_caller||!_call){document.getElementById('toss-result').textContent='Pick caller & call first!';return}
+  const result=Math.random()<0.5?'Heads':'Tails';
+  const nm=_caller===1?document.getElementById('s-t1').value||'Team 1':document.getElementById('s-t2').value||'Team 2';
+  const won=result===_call;
+  _tossNote=`${nm} ${won?'won':'lost'} the toss (${result})`;
+  document.getElementById('toss-result').textContent=(won?'🎉 ':'')+nm+(won?' WON':' LOST')+' the toss! ('+result+')';
+  document.getElementById('setup-toss-badge').textContent=won?'🪙 Won':'🪙 Lost';
+}
+
+// ─── START MATCH ─────────────────────────────
+function startMatch(){
+  const t1=(document.getElementById('s-t1').value.trim()||'INDIA').toUpperCase();
+  const t2=(document.getElementById('s-t2').value.trim()||'AUSTRALIA').toUpperCase();
+  const striker=document.getElementById('s-striker').value.trim()||'Player A';
+  const ns=document.getElementById('s-nonstriker').value.trim()||'Player B';
+  const bowler=document.getElementById('s-bowler').value.trim()||'Bowler';
+  const btype=document.getElementById('s-bowl-type').value;
+  const maxOvers=parseInt(document.getElementById('s-overs').value)||20;
+  const venue=document.getElementById('s-venue').value;
+  const typeVal=document.getElementById('s-type').value;
+  const fmtMap={T20:'T20 International',ODI:'One Day International',T10:'T10',Test:'Test Match','The Hundred':'The Hundred',Custom:'Match'};
+  const squad1=document.getElementById('s-t1-squad').value.split('\n').map(n=>n.trim()).filter(Boolean);
+  const squad2=document.getElementById('s-t2-squad').value.split('\n').map(n=>n.trim()).filter(Boolean);
+  const rules=[...document.querySelectorAll('.rule-chip input[type=checkbox]')];
+  const M={
+    status:'In Progress',innings:1,target:0,
+    matchType:fmtMap[typeVal]||'T20',matchName:`${t1} vs ${t2}`,venue,maxOvers,
+    team1:{name:t1,flag:document.getElementById('s-t1f').value||'🏏',code:document.getElementById('s-t1-code').value||t1.substring(0,3),runs:0,wickets:0,overs:'0.0',balls:0},
+    team2:{name:t2,flag:document.getElementById('s-t2f').value||'🏏',code:document.getElementById('s-t2-code').value||t2.substring(0,3),runs:0,wickets:0,overs:'0.0',balls:0},
+    batters:[{name:striker,runs:0,balls:0,fours:0,sixes:0,onStrike:true,notOut:true},{name:ns,runs:0,balls:0,fours:0,sixes:0,onStrike:false,notOut:true}],
+    striker:{name:striker,runs:0,balls:0,fours:0,sixes:0},
+    nonStriker:{name:ns,runs:0,balls:0,fours:0,sixes:0},
+    bowler:{name:bowler,type:btype,overs:0,balls:0,maidens:0,runs:0,wickets:0},
+    fullBatters:[{name:striker,runs:0,balls:0,fours:0,sixes:0,notOut:true,howOut:'not out'},{name:ns,runs:0,balls:0,fours:0,sixes:0,notOut:true,howOut:'not out'}],
+    fullBowlers:[{name:bowler,type:btype,overs:0,balls:0,maidens:0,runs:0,wickets:0,totalBalls:0}],
+    fow:[],commentary:[],currentOver:[],overNumber:1,
+    totalFours:0,totalSixes:0,totalWides:0,totalNoBalls:0,
+    freeHit:false,drsLeft1:2,drsLeft2:2,
+    partnership:{runs:0,balls:0},lastBowlerName:null,
+    shotZones:[],overHistory:[],pitchBalls:[],winPct:50,
+    squad1,squad2,
+    rules:{
+      bowlerLimit:rules[0]?.checked??true,noConsecBowler:rules[1]?.checked??true,
+      freeHit:rules[2]?.checked??true,drs:rules[3]?.checked??true,
+      strictWide:rules[4]?.checked??false,
+      bowlerMaxOvers:parseInt(document.getElementById('s-bowl-max').value)||4,
+    }
+  };
+  if(_tossNote) M.commentary.push({over:'—',ball:'0',text:'🪙 '+_tossNote});
+  const payload=JSON.stringify(M);
+  try{localStorage.setItem('cricketMatchState',payload)}catch{}
+  try{const ws=new WebSocket(`ws://${location.hostname}:8765`);ws.onopen=()=>{ws.send(payload);setTimeout(()=>ws.close(),600)}}catch{}
+  window.location.href='dashboard.html';
+}
+
+// ─── LIVE SCORE STRIP ────────────────────────
+let _liveS=null;
+function updateLiveStrip(){
+  if(!_liveS||!_liveS.status||_liveS.status==='Setup')return;
+  const bat=_liveS.innings===2?_liveS.team2:_liveS.team1;
+  if(!bat)return;
+  document.getElementById('ls-score').textContent=`${bat.name} ${bat.runs||0}/${bat.wickets||0}`;
+  document.getElementById('ls-detail').textContent=_liveS.status==='In Progress'?`${bat.overs||'0.0'} ov · LIVE`:_liveS.status.substring(0,24);
+  document.getElementById('live-strip').classList.add('visible');
+  document.getElementById('viewer-topbtn').style.display='inline-flex';
+  const rc=document.getElementById('resume-card');const ac=document.getElementById('about-card');
+  if(_liveS.status==='In Progress'||_liveS.status==='Innings Break'){rc.style.display='flex';ac.style.display='none';}
+  else{rc.style.display='none';ac.style.display='flex';}
+}
+function pollLS(){try{const r=localStorage.getItem('cricketMatchState');if(r){_liveS=JSON.parse(r);updateLiveStrip()}}catch{}setTimeout(pollLS,3000)}
+
+// ═══════════════════════════════════════════════════════
+//  V5 — PROFILE / CAPTAIN REGISTRATION
+// ═══════════════════════════════════════════════════════
+// v7: identity comes from JWT stored in sessionStorage after /auth/login
+function getProfile() {
+  try { return JSON.parse(sessionStorage.getItem('cl_user') || 'null'); } catch { return null; }
+}
+function saveProfileData(p) {
+  // For backwards compatibility only — canonical identity is the JWT
+  try { sessionStorage.setItem('cl_user', JSON.stringify(p)); } catch {}
+}
+function getRegisteredCaptains() { return []; }  // v7: not used — fetched via /api/teams
+function saveRegisteredCaptains(list) {}          // v7: no-op
+
+function openProfileModal(){
+  const p = getProfile();
+  const teams = getTeams();
+  
+  // Update modal title based on state
+  const titleEl = document.getElementById('profile-modal-title');
+  const subtitleEl = document.getElementById('profile-modal-subtitle');
+  if(titleEl) titleEl.textContent = p ? '👤 MY PROFILE' : '👤 CAPTAIN LOGIN / REGISTER';
+  if(subtitleEl) subtitleEl.textContent = p ? `Logged in as @${p.username}` : 'Login with existing account or register new captain';
+  
+  // Check if teams exist
+  const notice = document.getElementById('reg-team-required-notice');
+  const formWrap = document.getElementById('reg-form-wrap');
+  
+  if(teams.length === 0 && !p){
+    notice.style.display = 'block';
+    formWrap.style.display = 'none';
+  } else {
+    notice.style.display = 'none';
+    formWrap.style.display = 'block';
+  }
+
+  if(p){
+    document.getElementById('prof-username').value = p.username||'';
+    document.getElementById('prof-displayname').value = p.displayName||'';
+    document.getElementById('prof-role').value = p.role||'captain';
+    document.getElementById('prof-avatar').value = p.avatar||'🏏';
+    if(document.getElementById('prof-password')) document.getElementById('prof-password').value = p.password||'';
+  } else {
+    document.getElementById('prof-username').value='';
+    document.getElementById('prof-displayname').value='';
+    document.getElementById('prof-avatar').value='🏏';
+    if(document.getElementById('prof-password')) document.getElementById('prof-password').value='';
+  }
+  // Populate team select
+  const sel = document.getElementById('prof-team');
+  sel.innerHTML = '<option value="">— Select your team —</option>' + teams.map((t,i)=>`<option value="${i}" ${p&&p.teamName===t.name?'selected':''}>${t.flag||'🏏'} ${t.name}</option>`).join('');
+  
+  // Show hint if no teams
+  const hint = document.getElementById('prof-team-hint');
+  if(teams.length === 0){
+    hint.textContent = '⚠️ No teams found. Please create a team first.';
+    hint.style.color = 'var(--accent2)';
+  } else {
+    hint.textContent = '';
+  }
+  
+  // Update step badge
+  if(sel.value || (p && p.teamName)){
+    document.getElementById('reg-step1-badge').style.background='rgba(0,229,118,0.08)';
+    document.getElementById('reg-step1-badge').style.color='var(--muted)';
+    document.getElementById('reg-step2-badge').style.background='rgba(0,229,118,0.15)';
+    document.getElementById('reg-step2-badge').style.borderColor='rgba(0,229,118,0.3)';
+    document.getElementById('reg-step2-badge').style.color='var(--accent)';
+  }
+  
+  // Tab: show login tab by default if no profile, else show register (edit profile)
+  if(p){
+    switchProfileTab('register'); // logged in = editing profile
+  } else {
+    switchProfileTab('login'); // not logged in = login first
+  }
+  // Update save button label
+  const saveBtn = document.querySelector('#reg-form-wrap .btn-save');
+  if(saveBtn) saveBtn.textContent = p ? '💾 Update Profile' : '✅ Register Captain';
+  // Show registered captains
+  renderRegisteredCaptains();
+  openModal('profile-modal');
+}
+
+function switchProfileTab(tab){
+  const loginPane = document.getElementById('profile-login-pane');
+  const registerPane = document.getElementById('reg-form-wrap');
+  const loginBtn = document.getElementById('tab-login-btn');
+  const regBtn = document.getElementById('tab-register-btn');
+  const notice = document.getElementById('reg-team-required-notice');
+  if(tab === 'login'){
+    if(loginPane) loginPane.style.display = 'block';
+    if(registerPane) registerPane.style.display = 'none';
+    if(notice) notice.style.display = 'none';
+    if(loginBtn){ loginBtn.style.background='var(--accent)'; loginBtn.style.color='#000'; }
+    if(regBtn){ regBtn.style.background='transparent'; regBtn.style.color='var(--muted)'; }
+  } else {
+    if(loginPane) loginPane.style.display = 'none';
+    const teams = getTeams();
+    const p = getProfile();
+    if(teams.length === 0 && !p){
+      if(notice) notice.style.display = 'block';
+      if(registerPane) registerPane.style.display = 'none';
+    } else {
+      if(notice) notice.style.display = 'none';
+      if(registerPane) registerPane.style.display = 'block';
+    }
+    if(regBtn){ regBtn.style.background='var(--accent3)'; regBtn.style.color='#000'; }
+    if(loginBtn){ loginBtn.style.background='transparent'; loginBtn.style.color='var(--muted)'; }
+    // Update save button label
+    const saveBtn2 = document.querySelector('#reg-form-wrap .btn-save');
+    if(saveBtn2) saveBtn2.textContent = getProfile() ? '💾 Update Profile' : '✅ Register Captain';
+  }
+}
+
+function captainLogin(){
+  const username = (document.getElementById('login-username').value||'').trim().toLowerCase();
+  const password = (document.getElementById('login-password').value||'');
+  const errEl = document.getElementById('login-error');
+  if(!username || !password){ if(errEl){ errEl.textContent='Enter username and password'; errEl.style.display='block'; } return; }
+  
+  // Check v6 captains
+  let v6Caps = {};
+  try{ v6Caps = JSON.parse(localStorage.getItem('criclive_v6_captains')||'{}'); }catch{}
+  const cap = v6Caps[username];
+  
+  if(cap && cap.password === password){
+    // Login success
+    saveProfileData({ username: cap.username, password: cap.password, displayName: cap.displayName||cap.username, teamName: cap.teamName||'', teamFlag: cap.teamFlag||'🏏', role: cap.role||'captain', avatar: cap.avatar||'🏏', registeredAt: cap.registeredAt||cap.registered_at||'' });
+    updateProfileBanner();
+    updateInviteInbox();
+    closeModal('profile-modal');
+    if(errEl) errEl.style.display='none';
+    return;
+  }
+  
+  // Check legacy captains array
+  const legacyCaps = getRegisteredCaptains();
+  const legacyCap = legacyCaps.find(c => c.username === username && c.password === password);
+  if(legacyCap){
+    saveProfileData(legacyCap);
+    updateProfileBanner();
+    updateInviteInbox();
+    closeModal('profile-modal');
+    if(errEl) errEl.style.display='none';
+    return;
+  }
+  
+  if(errEl){ errEl.textContent = v6Caps[username] ? '❌ Wrong password' : '❌ Captain not found. Register first.'; errEl.style.display='block'; }
+}
+
+function saveProfile(){
+  const username = document.getElementById('prof-username').value.trim();
+  if(!username){ alert('Enter a username'); return; }
+  const password = document.getElementById('prof-password') ? document.getElementById('prof-password').value : '';
+  if(!password){ alert('Set a password for your captain account'); return; }
+  const teamIdx = document.getElementById('prof-team').value;
+  if(teamIdx === ''){ alert('You must select your team before registering as captain'); return; }
+  const displayName = document.getElementById('prof-displayname').value.trim() || username;
+  const teams = getTeams();
+  const team = teamIdx !== '' ? teams[parseInt(teamIdx)] : null;
+  const role = document.getElementById('prof-role').value;
+  const avatar = document.getElementById('prof-avatar').value.trim() || '🏏';
+  const p = { username, password, displayName, teamName: team ? team.name : '', teamFlag: team ? team.flag||'🏏' : '', role, avatar, registeredAt: new Date().toISOString() };
+  saveProfileData(p);
+  // Register in captains list (shared) — stored in v6 key
+  let captains = {};
+  try{ captains = JSON.parse(localStorage.getItem('criclive_v6_captains')||'{}'); }catch{}
+  captains[username] = { ...p, registered_at: p.registeredAt };
+  localStorage.setItem('criclive_v6_captains', JSON.stringify(captains));
+  // Also keep old captains list for backwards compat
+  let capArr = getRegisteredCaptains();
+  capArr = capArr.filter(c=>c.username!==username);
+  capArr.push(p);
+  saveRegisteredCaptains(capArr);
+  // Sync to server
+  wsSend({ type: 'register_captain', ...p });
+  updateProfileBanner();
+  updateInviteInbox();
+  closeModal('profile-modal');
+  // Show success toast
+  const isUpdate = !!getProfile();
+  setTimeout(()=>{ 
+    if(!isUpdate) alert(`✅ Captain @${username} registered!\n\nTeam: ${team?team.name:'—'}\nUse your password to login next time.`);
+  }, 100);
+}
+
+function clearProfile(){
+  if(!confirm('Clear your profile?')) return;
+  captainLogout();
+}
+
+function captainLogout(){
+  localStorage.removeItem('cricProfile');
+  updateProfileBanner();
+  try{ closeModal('profile-modal'); }catch{}
+}
+
+function updateProfileBanner(){
+  const p = getProfile();
+  const banner = document.getElementById('profile-banner');
+  const nameEl = document.getElementById('profile-display-name');
+  const subEl = document.getElementById('profile-display-sub');
+  const badge = document.getElementById('profile-badge');
+  const avatar = document.getElementById('profile-avatar-icon');
+  if(p){
+    nameEl.textContent = p.displayName || p.username;
+    subEl.textContent = p.teamName ? `${p.teamFlag} ${p.teamName} · @${p.username}` : `@${p.username}`;
+    badge.textContent = p.role === 'captain' ? 'Captain ©' : p.role === 'organizer' ? 'Organizer' : p.role==='vice_captain'?'Vice Captain':'Player';
+    badge.style.display = 'block';
+    avatar.textContent = p.avatar || '🏏';
+    // Show logout button, hide login hint
+    const logoutBtn = document.getElementById('captain-logout-btn');
+    if(logoutBtn) logoutBtn.style.display = 'block';
+    const loginHint = document.getElementById('banner-login-hint');
+    if(loginHint) loginHint.style.display = 'none';
+    // Auto-fill chat name
+    try{ document.getElementById('chat-sender-name')&&(document.getElementById('chat-sender-name').value=p.username); }catch{}
+  } else {
+    nameEl.textContent = 'Tap to Register';
+    subEl.textContent = 'Set your captain username to get invitations';
+    badge.style.display = 'none';
+    avatar.textContent = '👤';
+    const logoutBtn = document.getElementById('captain-logout-btn');
+    if(logoutBtn) logoutBtn.style.display = 'none';
+    const loginHint2 = document.getElementById('banner-login-hint');
+    if(loginHint2) loginHint2.style.display = 'flex';
+  }
+}
+
+function renderRegisteredCaptains(){
+  const list = getRegisteredCaptains();
+  const wrap = document.getElementById('prof-registered-teams');
+  const el = document.getElementById('prof-reg-list');
+  if(!list.length){ wrap.style.display='none'; return; }
+  wrap.style.display='block';
+  el.innerHTML = list.map(c=>`
+    <div style="display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:8px;padding:8px 10px">
+      <span style="font-size:16px">${c.avatar||'🏏'}</span>
+      <div style="flex:1">
+        <div style="font-size:12px;font-weight:800">@${c.username}</div>
+        <div style="font-size:10px;color:var(--muted)">${c.teamFlag||'🏏'} ${c.teamName||'No team'} · ${c.role||'player'}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  V5 — FIXTURE SCHEDULING (auto + manual + start match)
+// ═══════════════════════════════════════════════════════
+let _schedMode = 'auto';
+let _currentEvIdx = null;
+
+function setSchedMode(mode, btn){
+  _schedMode = mode;
+  document.querySelectorAll('.sched-mode-btn').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  document.getElementById('sched-auto-controls').style.display = mode==='auto' ? 'block' : 'none';
+  document.getElementById('sched-manual-hint').style.display = mode==='manual' ? 'block' : 'none';
+  renderFixtureCards(_currentEvIdx);
+}
+
+function autoScheduleFixtures(){
+  if(_currentEvIdx === null) return;
+  const events = getEvents();
+  const ev = events[_currentEvIdx];
+  if(!ev) return;
+  const startStr = document.getElementById('sched-start-date').value;
+  const timeStr = document.getElementById('sched-default-time').value || '15:00';
+  const gap = parseInt(document.getElementById('sched-gap-days').value)||2;
+  if(!startStr){ alert('Pick a start date'); return; }
+  const fixtures = generateFixtures(ev);
+  if(!fixtures.length){ alert('Add at least 2 teams first'); return; }
+  // Assign dates
+  const startDate = new Date(startStr + 'T' + timeStr);
+  ev.fixtureSchedule = ev.fixtureSchedule || {};
+  fixtures.forEach((f,i)=>{
+    const d = new Date(startDate.getTime() + i*gap*86400000);
+    const key = fixtureKey(f);
+    if(!ev.fixtureSchedule[key]) ev.fixtureSchedule[key] = {};
+    ev.fixtureSchedule[key].date = d.toISOString().slice(0,10);
+    ev.fixtureSchedule[key].time = timeStr;
+  });
+  events[_currentEvIdx] = ev;
+  saveEvents(events);
+  renderFixtureCards(_currentEvIdx);
+}
+
+function fixtureKey(f){ return `${f.t1}_vs_${f.t2}_${f.matchNum||0}`; }
+
+function saveFixtureDate(evIdx, key, date, time){
+  const events = getEvents();
+  const ev = events[evIdx];
+  if(!ev) return;
+  ev.fixtureSchedule = ev.fixtureSchedule || {};
+  ev.fixtureSchedule[key] = ev.fixtureSchedule[key] || {};
+  ev.fixtureSchedule[key].date = date;
+  ev.fixtureSchedule[key].time = time;
+  events[evIdx] = ev;
+  saveEvents(events);
+}
+
+function startFixtureMatch(evIdx, t1name, t2name, matchKey){
+  const events = getEvents();
+  const ev = events[evIdx];
+  if(!ev) return;
+  const t1 = (ev.teams||[]).find(t=>t.name===t1name)||{ name:t1name, flag:'🏏' };
+  const t2 = (ev.teams||[]).find(t=>t.name===t2name)||{ name:t2name, flag:'🏏' };
+  // Pre-fill match setup
+  const fmtMap={T20:20,ODI:50,T10:10,'The Hundred':100,Test:90,Custom:20};
+  const overs = fmtMap[ev.format]||20;
+  const M = {
+    status:'In Progress', innings:1, target:0,
+    matchType: ev.format+' Match', matchName:`${t1name} vs ${t2name}`,
+    venue: ev.venue||'', maxOvers: overs,
+    team1:{name:t1name, flag:t1.flag||'🏏', code:t1name.substring(0,3), runs:0, wickets:0, overs:'0.0', balls:0},
+    team2:{name:t2name, flag:t2.flag||'🏏', code:t2name.substring(0,3), runs:0, wickets:0, overs:'0.0', balls:0},
+    batters:[{name:'Batter 1',runs:0,balls:0,fours:0,sixes:0,onStrike:true,notOut:true},{name:'Batter 2',runs:0,balls:0,fours:0,sixes:0,onStrike:false,notOut:true}],
+    bowler:{name:'Bowler',type:'Right Arm Fast',overs:0,balls:0,maidens:0,runs:0,wickets:0},
+    fullBatters:[{name:'Batter 1',runs:0,balls:0,fours:0,sixes:0,notOut:true,howOut:'not out'},{name:'Batter 2',runs:0,balls:0,fours:0,sixes:0,notOut:true,howOut:'not out'}],
+    fullBowlers:[{name:'Bowler',type:'Right Arm Fast',overs:0,balls:0,maidens:0,runs:0,wickets:0,totalBalls:0}],
+    fow:[], commentary:[], currentOver:[], overNumber:1,
+    totalFours:0, totalSixes:0, wides:0, noballs:0, byes:0, legbyes:0, extras:0,
+    isFreeHit:false, drsLeft:2, history:[], overHistory:[], pitchBalls:[], shotZones:[], winPct:50,
+    partnership:{runs:0,balls:0}, lastBowlerName:null,
+    rules:{ bowlerLimit:true, bowlerMaxOvers:Math.floor(overs/5)||4, noConsecBowler:true, freeHit:true, drs:true, strictWide:false },
+    _fromEvent: { evIdx, evName: ev.name, matchKey },
+    squad1: t1.squad || [], squad2: t2.squad || [],
+  };
+  // Mark fixture as started
+  ev.fixtureSchedule = ev.fixtureSchedule || {};
+  ev.fixtureSchedule[matchKey] = ev.fixtureSchedule[matchKey] || {};
+  ev.fixtureSchedule[matchKey].started = true;
+  events[evIdx] = ev;
+  saveEvents(events);
+  const payload = JSON.stringify(M);
+  try{ localStorage.setItem('cricketMatchState', payload); }catch{}
+  try{ wsSend(M); }catch{}
+  window.location.href = 'dashboard.html';
+}
+
+function renderFixtureCards(evIdx){
+  if(evIdx === null) return;
+  const events = getEvents();
+  const ev = events[evIdx];
+  if(!ev){ return; }
+  const fixtures = generateFixtures(ev);
+  const el = document.getElementById('ev-fixtures-list');
+  if(!el) return;
+  if(!fixtures.length){
+    el.innerHTML = '<div class="no-items-msg">Add at least 2 teams to generate fixtures.</div>';
+    return;
+  }
+  const schedule = ev.fixtureSchedule || {};
+  // Group by date
+  const byDate = {};
+  fixtures.forEach((f,i)=>{
+    f.matchNum = i;
+    const key = fixtureKey(f);
+    const sched = schedule[key]||{};
+    const dateLabel = sched.date ? new Date(sched.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : 'Date TBD';
+    if(!byDate[dateLabel]) byDate[dateLabel]=[];
+    byDate[dateLabel].push({f, key, sched, i});
+  });
+  let html = '';
+  Object.entries(byDate).forEach(([dayLabel, items])=>{
+    html += `<div style="font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:8px 0 4px;display:flex;align-items:center;gap:6px">
+      <span>${dayLabel}</span><span style="flex:1;height:1px;background:var(--border);display:block"></span>
+    </div>`;
+    items.forEach(({f, key, sched, i})=>{
+      const hasDate = !!sched.date;
+      const started = !!sched.started;
+      const timeVal = sched.time || '';
+      html += `<div class="fix-match-card ${hasDate?'has-date':''} ${started?'started':''}">
+        <div class="fmc-head">
+          <span class="fmc-round">Match ${i+1} · ${ev.format||'T20'}</span>
+          <span class="fmc-status ${started?'done':hasDate?'sched':'unset'}">${started?'✅ Started':hasDate?'📅 Scheduled':'⏳ Unscheduled'}</span>
+        </div>
+        <div class="fmc-teams">
+          <div class="fmc-team"><div class="fmc-flag">${f.t1flag}</div><div class="fmc-name">${f.t1}</div></div>
+          <div class="fmc-vs"><div class="fmc-vs-txt">VS</div></div>
+          <div class="fmc-team"><div class="fmc-flag">${f.t2flag}</div><div class="fmc-name">${f.t2}</div></div>
+        </div>
+        ${_schedMode==='manual'?`<div class="fmc-date-row">
+          <input type="date" class="fmc-date-input" value="${sched.date||''}" onchange="saveFixtureDate(${evIdx},'${key}',this.value,document.querySelector('[data-tkey=\\'${key}\\']')?.value||'15:00');renderFixtureCards(${evIdx})">
+          <input type="time" class="fmc-time-input" value="${timeVal||'15:00'}" data-tkey="${key}" onchange="saveFixtureDate(${evIdx},'${key}',this.previousElementSibling.value,this.value)">
+        </div>`:''}
+        ${hasDate&&!started?`<div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:8px;text-align:center">🕐 ${new Date(sched.date+'T'+(sched.time||'00:00')).toLocaleString('en',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>`:''}
+        <button class="fmc-start-btn ${started?'started':''}" onclick="startFixtureMatch(${evIdx},'${f.t1}','${f.t2}','${key}')" ${started?'':''}>
+          ${started?'🔁 Restart Match':'▶ Start This Match'}
+        </button>
+      </div>`;
+    });
+  });
+  el.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════
+//  V5 — CHAT DOCK
+// ═══════════════════════════════════════════════════════
+let _dockOpen = false;
+let _dockUnread = 0;
+let _dockMessages = {}; // eventId -> [msgs]
+let _dockEventId = null;
+let _dockEventName = '';
+let _chatMessages = {};
+let _chatEventId = null;
+let _chatEventName = null;
+
+function toggleChatDock(){
+  _dockOpen = !_dockOpen;
+  const dock = document.getElementById('chat-dock');
+  dock.classList.toggle('collapsed', !_dockOpen);
+  if(_dockOpen){
+    _dockUnread = 0;
+    document.getElementById('chat-dock-unread').style.display='none';
+    document.getElementById('chat-dock-unread').textContent='0';
+    setTimeout(()=>{
+      const msgs = document.getElementById('chat-dock-msgs');
+      if(msgs) msgs.scrollTop = msgs.scrollHeight;
+    }, 100);
+  }
+}
+
+function openChatDockForEvent(){
+  if(_chatEventId){
+    _dockEventId = _chatEventId;
+    _dockEventName = _chatEventName||'';
+    document.getElementById('chat-dock-event-name').textContent = _dockEventName;
+    loadDockMessages();
+  }
+  if(!_dockOpen) toggleChatDock();
+}
+
+function openChatFromFixtures(){
+  // Use current chat event or fall back to first event
+  const events = getEvents();
+  if(!_dockEventId){
+    // Prefer the currently open event if any
+    const evId = _chatEventId || (_currentEvIdx !== null ? _currentEvIdx.toString() : null);
+    const ev = evId !== null ? events[parseInt(evId)] : events[0];
+    if(ev){
+      _dockEventId = evId || '0';
+      _dockEventName = ev.name || '';
+      const pill = document.getElementById('chat-dock-event-name');
+      if(pill) pill.textContent = _dockEventName;
+      loadDockMessages();
+    }
+  }
+  if(!_dockOpen) toggleChatDock();
+}
+
+function loadDockMessages(){
+  if(!_dockEventId) return;
+  if(!wsSend({ type:'get_chat', event_id:_dockEventId })){
+    const msgs = _dockMessages[_dockEventId]||[];
+    renderDockMessages(msgs);
+  }
+}
+
+function dockSendMsg(){
+  const inp = document.getElementById('chat-dock-input');
+  const text = inp.value.trim();
+  if(!text) return;
+  const p = getProfile();
+  const sender = p ? p.username : (localStorage.getItem('cric-chat-sender')||'Anonymous');
+  const msg = {
+    type:'chat',
+    event_id: _dockEventId||'global',
+    event_name: _dockEventName||'',
+    sender,
+    displayName: p ? p.displayName : sender,
+    avatar: p ? p.avatar : '🏏',
+    text,
+    ts: new Date().toISOString(),
+  };
+  if(!wsSend(msg)){
+    // Offline local
+    _dockMessages[msg.event_id] = _dockMessages[msg.event_id]||[];
+    _dockMessages[msg.event_id].push(msg);
+    appendDockMsg(msg);
+  }
+  inp.value = '';
+  hideMentionDropdown();
+}
+
+function handleIncomingChat(msg){
+  const eventId = msg.event_id;
+  _dockMessages[eventId] = _dockMessages[eventId]||[];
+  _dockMessages[eventId].push(msg);
+  if(eventId === _dockEventId){
+    appendDockMsg(msg);
+    // Update chat tab preview
+    if(eventId === _chatEventId) appendChatPreview(msg);
+  } else {
+    // Unread
+    if(!_dockOpen || _dockEventId !== eventId){
+      _dockUnread++;
+      const badge = document.getElementById('chat-dock-unread');
+      badge.style.display='block';
+      badge.textContent = _dockUnread;
+    }
+  }
+}
+
+function renderChatHistory(data){
+  const msgs = data.messages||[];
+  _dockMessages[data.event_id] = msgs;
+  if(data.event_id === _dockEventId) renderDockMessages(msgs);
+  if(data.event_id === _chatEventId) renderChatPreview(msgs);
+}
+
+function getCaptainInfo(sender) {
+  // Look up captain info from registered captains
+  let v6Captains = {};
+  try{ v6Captains = JSON.parse(localStorage.getItem('criclive_v6_captains')||'{}'); }catch{}
+  const cap = v6Captains[sender];
+  if(cap) return { teamName: cap.teamName, teamFlag: cap.teamFlag||'🏏', role: cap.role||'captain', displayName: cap.displayName||sender };
+  const capArr = getRegisteredCaptains();
+  const c = capArr.find(c=>c.username===sender);
+  if(c) return { teamName: c.teamName, teamFlag: c.teamFlag||'🏏', role: c.role||'captain', displayName: c.displayName||sender };
+  return null;
+}
+
+function updateParticipantsBar(msgs) {
+  const el = document.getElementById('chat-participants-list');
+  if(!el) return;
+  const p = getProfile();
+  const myName = p ? p.username : '';
+  const seen = new Map();
+  msgs.slice(-40).forEach(m => {
+    if(!seen.has(m.sender)) seen.set(m.sender, m);
+  });
+  el.innerHTML = [...seen.values()].slice(0,8).map(m => {
+    const isMine = m.sender === myName;
+    const capInfo = getCaptainInfo(m.sender);
+    const teamLine = capInfo ? capInfo.teamName : '';
+    return `<div class="chat-part-chip${isMine?' me':''}" onclick="selectMention('${m.sender}')">
+      <span class="chat-part-avatar">${m.avatar||'🏏'}</span>
+      <div class="chat-part-info">
+        <span class="chat-part-name">${m.displayName||m.sender}</span>
+        ${teamLine?`<span class="chat-part-team">${teamLine}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderDockMessages(msgs){
+  const el = document.getElementById('chat-dock-msgs');
+  if(!el) return;
+  el.innerHTML = '';
+  if(!msgs.length){
+    el.innerHTML = '<div class="chat-date-divider"><span>TODAY</span></div><div style="text-align:center;color:rgba(255,255,255,.2);font-size:12px;padding:24px;font-weight:600">No messages yet — be first! 💬</div>';
+    return;
+  }
+  let lastDate = '';
+  msgs.forEach(m => {
+    const msgDate = new Date(m.ts).toLocaleDateString('en',{month:'short',day:'numeric'});
+    if(msgDate !== lastDate) {
+      const divider = document.createElement('div');
+      divider.className = 'chat-date-divider';
+      divider.innerHTML = `<span>${msgDate.toUpperCase()}</span>`;
+      el.appendChild(divider);
+      lastDate = msgDate;
+    }
+    appendDockMsg(m, false);
+  });
+  updateParticipantsBar(msgs);
+  el.scrollTop = el.scrollHeight;
+}
+
+function appendDockMsg(msg, scroll=true){
+  const el = document.getElementById('chat-dock-msgs');
+  if(!el) return;
+  const ph = el.querySelector('[style*="be first"]');
+  if(ph) { ph.previousElementSibling?.remove(); ph.remove(); }
+  const p = getProfile();
+  const myName = p ? p.username : (localStorage.getItem('cric-chat-sender')||'');
+  const isMine = msg.sender === myName;
+  const time = new Date(msg.ts).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});
+  const textHtml = escHtml(msg.text).replace(/@(\w+)/g,'<span class="cm-mention">@$1</span>');
+  
+  // Get captain/team info
+  const capInfo = getCaptainInfo(msg.sender);
+  const teamName = capInfo ? capInfo.teamName : (msg.teamName||'');
+  const teamFlag = capInfo ? capInfo.teamFlag : (msg.teamFlag||'');
+  const roleName = capInfo ? (capInfo.role === 'captain' ? 'Captain' : capInfo.role === 'organizer' ? 'Organizer' : capInfo.role === 'scorer' ? 'Scorer' : '') : '';
+  const teamLine = teamName ? `${teamFlag} ${teamName}${roleName?' · '+roleName:''}` : roleName;
+  
+  const wrap = document.createElement('div');
+  wrap.className = `cm-wrap ${isMine?'mine':'other'}`;
+  if(!isMine){
+    wrap.innerHTML = `
+      <div class="cm-header">
+        <div class="cm-avatar">${msg.avatar||'🏏'}</div>
+        <div class="cm-identity">
+          <span class="cm-displayname">${escHtml(msg.displayName||msg.sender)}</span>
+          ${teamLine?`<span class="cm-teamline">${escHtml(teamLine)}</span>`:''}
+        </div>
+      </div>
+      <div class="cm-bubble">${textHtml}</div>
+      <div class="cm-time">${time}</div>`;
+  } else {
+    wrap.innerHTML = `
+      <div class="cm-bubble">${textHtml}</div>
+      <div class="cm-time">${time}</div>`;
+  }
+  el.appendChild(wrap);
+  if(scroll) el.scrollTop = el.scrollHeight;
+}
+
+
+function renderChatPreview(msgs){
+  const el = document.getElementById('ev-chat-preview');
+  if(!el) return;
+  if(!msgs.length){
+    el.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12px;padding:16px">No messages yet</div>';
+    return;
+  }
+  const last5 = msgs.slice(-5);
+  el.innerHTML = last5.map(m=>{
+    const time = new Date(m.ts).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});
+    const textHtml = escHtml(m.text).replace(/@(\w+)/g,'<span style="color:var(--accent3);font-weight:800">@$1</span>');
+    return `<div style="background:var(--card2);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:flex-start">
+      <span style="font-size:14px">${m.avatar||'🏏'}</span>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:10px;font-weight:800;color:var(--muted);margin-bottom:2px">${m.displayName||m.sender} · ${time}</div>
+        <div style="font-size:12px;font-weight:600;color:var(--text)">${textHtml}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function appendChatPreview(msg){
+  const el = document.getElementById('ev-chat-preview');
+  if(!el) return;
+  const ph = el.querySelector('[style*="No messages"]');
+  if(ph) ph.remove();
+  const time = new Date(msg.ts).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});
+  const textHtml = escHtml(msg.text).replace(/@(\w+)/g,'<span style="color:var(--accent3);font-weight:800">@$1</span>');
+  const div = document.createElement('div');
+  div.style.cssText = 'background:var(--card2);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:flex-start;margin-bottom:6px';
+  div.innerHTML = `<span style="font-size:14px">${msg.avatar||'🏏'}</span><div style="flex:1;min-width:0"><div style="font-size:10px;font-weight:800;color:var(--muted);margin-bottom:2px">${msg.displayName||msg.sender} · ${time}</div><div style="font-size:12px;font-weight:600;color:var(--text)">${textHtml}</div></div>`;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+// ── @mention autocomplete ──────────────────────────────
+function handleChatMention(inp){
+  const val = inp.value;
+  const atPos = val.lastIndexOf('@');
+  if(atPos < 0){ hideMentionDropdown(); return; }
+  const query = val.slice(atPos+1).toLowerCase();
+  const captains = getRegisteredCaptains();
+  const matches = captains.filter(c=>c.username.startsWith(query)||c.displayName.toLowerCase().startsWith(query));
+  if(!matches.length){ hideMentionDropdown(); return; }
+  const dropdown = document.getElementById('mention-dropdown');
+  const rect = inp.getBoundingClientRect();
+  dropdown.style.cssText = `display:block;position:fixed;left:${rect.left}px;bottom:${window.innerHeight-rect.top+4}px;width:${rect.width}px`;
+  dropdown.innerHTML = matches.slice(0,6).map(c=>`
+    <div onclick="selectMention('${c.username}')" style="display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;border-radius:10px;transition:background .15s" onmouseenter="this.style.background='rgba(77,163,255,0.08)'" onmouseleave="this.style.background=''">
+      <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,rgba(0,229,118,0.15),rgba(77,163,255,0.1));display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">${c.avatar||'🏏'}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:800;color:var(--text)">@${c.username}</div>
+        <div style="font-size:10px;font-weight:700;color:rgba(77,163,255,0.8);margin-top:1px">${c.displayName||c.username}${c.role?' · <span style=\'color:var(--accent)\'>'+c.role+'</span>':''}</div>
+        ${c.teamName?`<div style="font-size:9px;font-weight:600;color:var(--muted);margin-top:1px">${c.teamFlag||'🏏'} ${c.teamName}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function selectMention(username){
+  const inp = document.getElementById('chat-dock-input');
+  const val = inp.value;
+  const atPos = val.lastIndexOf('@');
+  inp.value = val.slice(0, atPos) + '@' + username + ' ';
+  inp.focus();
+  hideMentionDropdown();
+}
+
+function hideMentionDropdown(){
+  document.getElementById('mention-dropdown').style.display='none';
+}
+document.addEventListener('click', e=>{ if(!e.target.closest('#chat-dock')&&!e.target.closest('#mention-dropdown')) hideMentionDropdown(); });
+
+// ═══════════════════════════════════════════════════════
+//  V5 — INVITATION INBOX (home screen)
+// ═══════════════════════════════════════════════════════
+function updateInviteInbox(){
+  const p = getProfile();
+  if(!p||!p.teamName){ document.getElementById('invite-inbox').style.display='none'; return; }
+  // Get invitations for this team
+  let invs;
+  try{ invs = JSON.parse(localStorage.getItem('cric-invitations-'+p.teamName)||'[]'); }catch{ invs=[]; }
+  const pending = invs.filter(i=>i.status==='pending');
+  const inbox = document.getElementById('invite-inbox');
+  if(!pending.length){ inbox.style.display='none'; return; }
+  inbox.style.display='block';
+  document.getElementById('invite-inbox-count').textContent = pending.length;
+  document.getElementById('invite-inbox-list').innerHTML = pending.map((inv,i)=>`
+    <div class="invite-item">
+      <div class="invite-item-name">🏆 ${inv.event_name||inv.event_id}</div>
+      <div class="invite-item-meta">From: ${inv.from||'Organizer'} · ${new Date(inv.sent_ts).toLocaleDateString()}</div>
+      <div class="invite-item-btns">
+        <button class="inv-btn-acc" onclick="inboxRespondInvite('${p.teamName}','${inv.event_id}','accept',${i})">✅ Accept</button>
+        <button class="inv-btn-dec" onclick="inboxRespondInvite('${p.teamName}','${inv.event_id}','decline',${i})">❌ Decline</button>
+      </div>
+    </div>`).join('');
+  // Also fill check-team input with profile team
+  const checkInput = document.getElementById('ev-check-team');
+  if(checkInput) checkInput.value = p.teamName;
+}
+
+function inboxRespondInvite(teamName, eventId, response){
+  const p = getProfile();
+  const captain = p ? p.username : teamName;
+  if(!wsSend({ type:'respond_invite', team_name:teamName, event_id:eventId, response, captain })){
+    try{
+      const key = 'cric-invitations-'+teamName;
+      const invs = JSON.parse(localStorage.getItem(key)||'[]');
+      const inv = invs.find(i=>i.event_id===eventId);
+      if(inv){ inv.status=response; inv.responded_by=captain; }
+      localStorage.setItem(key, JSON.stringify(invs));
+    }catch{}
+  }
+  updateInviteInbox();
+}
+
+// ═══════════════════════════════════════════════════════
+//  WEBSOCKET
+// ═══════════════════════════════════════════════════════
+let _ws = null, _wsReady = false;
+const WS_URL = `ws://${location.hostname}:8765`;
+
+function connectWS(){
+  try{
+    const ws = new WebSocket(WS_URL);
+    ws.onopen = ()=>{
+      _ws=ws; _wsReady=true;
+      const dot1=document.getElementById('chat-online-dot'); if(dot1){dot1.style.background='#00e576';dot1.style.boxShadow='0 0 8px #00e576';}
+      const dot2=document.getElementById('chat-dock-ws-dot'); if(dot2){dot2.className='chat-ws-dot live';}
+    };
+    ws.onclose = ()=>{
+      _ws=null; _wsReady=false;
+      const dot1=document.getElementById('chat-online-dot'); if(dot1){dot1.style.background='#888';dot1.style.boxShadow='none';}
+      const dot2=document.getElementById('chat-dock-ws-dot'); if(dot2){dot2.className='chat-ws-dot offline';}
+      setTimeout(connectWS,5000);
+    };
+    ws.onerror=()=>{};
+    ws.onmessage=e=>{
+      try{
+        const msg=JSON.parse(e.data);
+        if(!msg.type){_liveS=msg;updateLiveStrip();return;}
+        if(msg.type==='chat') handleIncomingChat(msg);
+        if(msg.type==='chat_history') renderChatHistory(msg);
+        if(msg.type==='notifications') renderNotifications(msg.list);
+        if(msg.type==='invitations') renderMyInvitations(msg.list);
+        if(msg.type==='invitation'){ showInvitationToast(msg); updateInviteInbox(); }
+        if(msg.type==='invite_sent') { /* silent */ }
+        if(msg.type==='invite_response') handleInviteResponse(msg);
+        if(msg.type==='match_scheduled'){ renderScheduledMatches(); }
+        if(msg.type==='captains_list'){ saveRegisteredCaptains(msg.list||[]); }
+      }catch(err){}
+    };
+  }catch(e){}
+}
+
+function wsSend(obj){
+  if(_wsReady&&_ws){ try{_ws.send(JSON.stringify(obj));return true;}catch(e){} }
+  return false;
+}
+
+// ── Override openEventDetail to store context ──────────
+function openEventDetail(i) {
+  const ev = getEvents()[i]; if (!ev) return;
+  _chatEventId = i.toString();
+  _chatEventName = ev.name || '';
+  _currentEvIdx = i;
+  // Set dock event if no dock event yet
+  if(!_dockEventId){ _dockEventId=i.toString(); _dockEventName=ev.name||''; document.getElementById('chat-dock-event-name').textContent=ev.name||'Event Chat'; }
+  // Update inv check label
+  const p = getProfile();
+  const lbl = document.getElementById('inv-check-auto-label');
+  if(lbl) lbl.textContent = p&&p.teamName ? `Logged in as: ${p.avatar} @${p.username}` : 'Enter team name to check';
+  if(p&&p.teamName){ const ci=document.getElementById('ev-check-team'); if(ci) ci.value=p.teamName; }
+  document.getElementById('event-form-panel').style.display = 'none';
+  document.getElementById('events-list-panel').style.display = 'none';
+  document.getElementById('event-detail-panel').style.display = 'block';
+  document.getElementById('events-add-btn').style.display = 'none';
+  evTab('standings', document.querySelector('.ev-tab-btn'));
+  document.getElementById('ev-detail-name').textContent = ev.name;
+  const start = ev.start ? new Date(ev.start).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—';
+  const end = ev.end ? new Date(ev.end).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—';
+  document.getElementById('ev-detail-meta').innerHTML = `
+    <span class="event-tag format">${ev.format}</span>
+  // standings — v7: fetched from backend, no client-side math
+  const teams = ev.teams || [];
+  // Trigger async standings fetch from backend
+  const evId = ev.id;
+  (async () => {
+    try {
+      const r = await fetch(`${API}/api/events/${evId}/standings`);
+      const sorted = r.ok ? await r.json() : teams.sort((a,b) => (b.pts-a.pts)||(b.nrr||0)-(a.nrr||0));
+      const qualN = ev.qualifier === 'top2_final' ? 2 : ev.qualifier === 'none' ? 0 : ev.qualifier === 'quarter_semi' ? 8 : 4;
+      const tbody = document.getElementById('ev-standings-body');
+      if (!tbody) return;
+      tbody.innerHTML = sorted.length ? sorted.map((t,pos) => {
+        const nrr = (t.nrr || 0).toFixed(3);
+        const isQ = qualN > 0 && pos < qualN;
+        const row = isQ ? 'style="background:rgba(0,229,118,0.04)"' : '';
+        return `<tr ${row}><td class="nrr-pos" style="color:${pos===0?'var(--gold)':pos===1?'#aaa':pos===2?'#cd7f32':'var(--muted)'}">${pos+1}</td>
+          <td class="${isQ?'nrr-qualified':''}">${t.flag||'🏏'} ${t.name}${isQ?' <span style="color:var(--accent);font-size:10px">✓</span>':''}</td>
+          <td>${t.played||t.p||0}</td><td>${t.won||t.w||0}</td><td>${t.lost||t.l||0}</td>
+          <td style="color:${(t.nrr||0)>=0?'var(--accent)':'var(--danger)'}">${(t.nrr||0)>=0?'+':''}${nrr}</td>
+          <td style="font-weight:800;color:var(--gold)">${t.points||t.pts||0}</td></tr>`;
+      }).join('') : '<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--muted)">No team results yet</td></tr>';
+      const legendEl = document.getElementById('ev-qual-legend');
+      if (legendEl) {
+        if (qualN > 0) legendEl.innerHTML = `<span style="color:var(--accent)">✓</span> Top ${qualN} qualify · ${EV_QUALIFIER_LABELS[ev.qualifier]||''}`;
+        else legendEl.innerHTML = '';
+      }
+    } catch(e) { console.error('standings error', e); }
+  })();
+  const sorted = teams; // placeholder for bracket — API populates standings async
+  const qualN = ev.qualifier === 'top2_final' ? 2 : ev.qualifier === 'none' ? 0 : ev.qualifier === 'quarter_semi' ? 8 : 4;
+  const tbody = document.getElementById('ev-standings-body');
+  tbody.innerHTML = sorted.length ? sorted.map((t,pos) => {
+    const nrr = (t.nrr || 0).toFixed(3);
+    const isQ = qualN > 0 && pos < qualN;
+    const row = isQ ? 'style="background:rgba(0,229,118,0.04)"' : '';
+    return `<tr ${row}><td class="nrr-pos" style="color:${pos===0?'var(--gold)':pos===1?'#aaa':pos===2?'#cd7f32':'var(--muted)'}">${pos+1}</td>
+      <td class="${isQ?'nrr-qualified':''}">${t.flag||'🏏'} ${t.name}${isQ?' <span style="color:var(--accent);font-size:10px">✓</span>':''}</td>
+      <td>${t.p||0}</td><td>${t.w||0}</td><td>${t.l||0}</td>
+      <td style="color:${(t.nrr||0)>=0?'var(--accent)':'var(--danger)'}">${(t.nrr||0)>=0?'+':''}${nrr}</td>
+      <td style="font-weight:800;color:var(--gold)">${t.pts||0}</td></tr>`;
+  }).join('') : '<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--muted)">No team results yet</td></tr>';
+  const legendEl = document.getElementById('ev-qual-legend');
+  if (qualN > 0) legendEl.innerHTML = `<span style="color:var(--accent)">✓</span> Top ${qualN} qualify for knockouts · ${EV_QUALIFIER_LABELS[ev.qualifier]||''}`;
+  else legendEl.innerHTML = '';
+  // Render fixture cards
+  renderFixtureCards(i);
+  // Knockout + Leaderboard
+  renderKnockoutBracket(ev);
+  const lbEl = document.getElementById('ev-leaderboard-list');
+  if (!sorted.length) {
+    lbEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">No results recorded yet.</div>';
+  } else {
+    lbEl.innerHTML = sorted.map((t, pos) => {
+      const posClass = pos === 0 ? 'gold' : pos === 1 ? 'silver' : pos === 2 ? 'bronze' : '';
+      const medal = pos === 0 ? '🥇' : pos === 1 ? '🥈' : pos === 2 ? '🥉' : '';
+      return `<div class="lb-row"><div class="lb-pos ${posClass}">${medal || pos+1}</div><div class="lb-flag">${t.flag||'🏏'}</div>
+        <div class="lb-info"><div class="lb-name">${t.name}</div><div class="lb-sub">${t.w||0}W · ${t.l||0}L · NRR ${(t.nrr||0)>=0?'+':''}${(t.nrr||0).toFixed(2)}</div></div>
+        <div class="lb-pts">${t.pts||0}<span style="font-size:10px;color:var(--muted);font-weight:600"> pts</span></div></div>`;
+    }).join('');
+  }
+  document.getElementById('ev-mvp-section').innerHTML = sorted.length ? `
+    <div style="background:linear-gradient(135deg,rgba(255,215,0,0.1),rgba(255,176,32,0.08));border:1px solid rgba(255,215,0,0.25);border-radius:14px;padding:14px;text-align:center">
+      <div style="font-size:24px">🏆</div>
+      <div style="font-family:'Bebas Neue';font-size:18px;letter-spacing:2px;color:var(--gold);margin:4px 0">Current Leader</div>
+      <div style="font-size:22px">${sorted[0].flag||'🏏'}</div>
+      <div style="font-family:'Bebas Neue';font-size:24px;letter-spacing:2px">${sorted[0].name}</div>
+      <div style="font-family:'JetBrains Mono';font-size:20px;color:var(--gold);font-weight:700">${sorted[0].pts||0} pts</div>
+    </div>` : '';
+  const ql = EV_QUALIFIER_LABELS[ev.qualifier] || '—';
+  const ruleList = ev.rules ? Object.entries(ev.rules).filter(([,v])=>v).map(([k])=>k).join(' · ') : '—';
+  document.getElementById('ev-rules-summary').innerHTML = `<div style="margin-bottom:6px">📋 <b>Format:</b> ${ev.format}</div><div style="margin-bottom:6px">🏟️ <b>Venue:</b> ${ev.venue||'—'}</div><div style="margin-bottom:6px">🎯 <b>Matches/Team:</b> ${ev.matchesPerTeam||'—'}</div><div style="margin-bottom:6px">⚔️ <b>Knockout:</b> ${ql}</div><div>📏 <b>Tiebreakers:</b> ${ruleList||'None set'}</div>`;
+  const schedEl = document.getElementById('ev-schedule-list');
+  schedEl.innerHTML = (ev.days && ev.days.length) ? ev.days.map((d,idx) => {
+    const fmt = new Date(d.date).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+    return `<div style="background:var(--card2);border-radius:10px;padding:9px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px"><div style="font-family:'Bebas Neue';font-size:16px;color:var(--accent3);min-width:24px">${idx+1}</div><div style="font-size:12px;font-weight:700"><b>${fmt}</b>${d.note ? ' — '+d.note : ''}</div></div>`;
+  }).join('') : '<div style="color:var(--muted);font-size:12px;font-weight:600">No scheduled days.</div>';
+  // Chat preview
+  if(_dockMessages[i.toString()]){ renderChatPreview(_dockMessages[i.toString()]); }
+  // Invite teams list
+  renderInviteTeamsList(i);
+  // Set the chat tab label
+  const lbl2 = document.getElementById('ev-chat-room-label');
+  if(lbl2) lbl2.textContent = `${ev.name} — ${(ev.teams||[]).length} teams`;
+}
+
+// ── Invitations helpers ────────────────────────────────
+function renderInviteTeamsList(evIdx){
+  const el = document.getElementById('ev-invite-teams-list');
+  if(!el) return;
+  const teams = getTeams();
+  const events = getEvents();
+  const ev = events[evIdx];
+  const alreadyIn = new Set((ev&&ev.teams||[]).map(t=>t.name));
+  let v6Captains = {};
+  try{ v6Captains = JSON.parse(localStorage.getItem('criclive_v6_captains')||'{}'); }catch{}
+  const capArr = getRegisteredCaptains();
+  const teamCaptainMap = {};
+  [...Object.values(v6Captains), ...capArr].forEach(c => { if(c.teamName) teamCaptainMap[c.teamName] = c.username; });
+  if(!teams.length && !Object.keys(v6Captains).length){
+    el.innerHTML='<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px">No teams or captains yet.</div>';
+    return;
+  }
+  let html = '';
+  const capWithTeams = Object.values(v6Captains).filter(c => c.teamName);
+  if(capWithTeams.length){
+    html += '<div style="font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--purple);margin-bottom:6px">📨 Registered Captains</div>';
+    html += capWithTeams.map(c => `<div style="display:flex;align-items:center;gap:10px;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.2);border-radius:12px;padding:10px 12px"><span style="font-size:18px">${c.teamFlag||c.avatar||'🏏'}</span><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13px">@${c.username} — ${c.teamName}</div><div style="font-size:10px;color:var(--muted)">${c.displayName||''} · ${c.role||'captain'}${alreadyIn.has(c.teamName)?' · <span style="color:var(--accent)">In event</span>':''}</div></div><button onclick="inviteTeam('${c.teamName}','${c.username}')" style="padding:6px 12px;border-radius:8px;background:rgba(168,85,247,0.15);border:1px solid rgba(168,85,247,0.35);color:var(--purple);font-family:Nunito;font-size:11px;font-weight:800;cursor:pointer">📨 Invite</button></div>`).join('');
+  }
+  if(teams.length){
+    html += '<div style="font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:10px 0 6px">👥 All Teams</div>';
+    html += teams.map((t,i)=>`<div style="display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px"><span style="font-size:18px">${t.flag||'🏏'}</span><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13px">${t.name}</div><div style="font-size:10px;color:var(--muted)">${teamCaptainMap[t.name]?'👑 @'+teamCaptainMap[t.name]:(t.captain?'©'+t.captain:'')} ${alreadyIn.has(t.name)?'· <span style="color:var(--accent)">In event</span>':''}</div></div><button onclick="inviteTeam('${t.name}','${t.captain||''}')" style="padding:6px 12px;border-radius:8px;background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.25);color:var(--purple);font-family:Nunito;font-size:11px;font-weight:800;cursor:pointer">📨 Invite</button></div>`).join('');
+  }
+  el.innerHTML = html;
+}
+
+function inviteTeam(teamName, captain){
+  if(!_chatEventId) return;
+  const org = document.getElementById('ev-invite-organizer').value.trim();
+  const p = getProfile();
+  const fromName = org || (p ? p.username : 'Organizer');
+  const evName = _chatEventName||'the event';
+  if(!wsSend({ type:'invite_team', team_name:teamName, event_id:_chatEventId, event_name:evName, from:fromName })){
+    try{
+      const key='cric-invitations-'+teamName;
+      const invs=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!invs.find(i=>i.event_id===_chatEventId)){
+        invs.push({ event_id:_chatEventId, event_name:evName, from:fromName, status:'pending', sent_ts:new Date().toISOString() });
+        localStorage.setItem(key, JSON.stringify(invs));
+      }
+    }catch{}
+  }
+  alert(`📨 Invited: ${teamName}`);
+}
+
+function inviteAllTeams(){
+  const teams = getTeams();
+  if(!teams.length){ alert('No teams to invite'); return; }
+  teams.forEach(t=>inviteTeam(t.name, t.captain||''));
+}
+
+function checkMyInvitations(){
+  const teamName = document.getElementById('ev-check-team').value.trim().toUpperCase();
+  if(!teamName){ alert('Enter your team name'); return; }
+  if(!wsSend({ type:'get_invitations', team_name:teamName })){
+    try{
+      const invs=JSON.parse(localStorage.getItem('cric-invitations-'+teamName)||'[]');
+      renderMyInvitations(invs, teamName);
+    }catch{ renderMyInvitations([], teamName); }
+  }
+}
+
+function renderMyInvitations(list, teamName){
+  const el = document.getElementById('ev-my-invitations');
+  if(!el) return;
+  if(!list||!list.length){
+    el.innerHTML='<div style="text-align:center;color:var(--muted);font-size:12px;padding:12px">No pending invitations.</div>';
+    return;
+  }
+  const p = getProfile();
+  const tName = teamName||(p&&p.teamName)||'';
+  const myTeam = getTeams().find(t=>t.name===tName);
+  const isCaptain = !!myTeam;
+  el.innerHTML=list.map((inv,i)=>{
+    const status=inv.status||'pending';
+    const sc=status==='accept'?'var(--accent)':status==='decline'?'var(--danger)':'var(--accent2)';
+    const sl=status==='accept'?'✅ Accepted':status==='decline'?'❌ Declined':'⏳ Pending';
+    return `<div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px">
+      <div style="font-weight:800;font-size:14px;margin-bottom:3px">🏆 ${inv.event_name||inv.event_id}</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px">From: ${inv.from||'Organizer'} · ${new Date(inv.sent_ts).toLocaleDateString()}</div>
+      <div style="font-size:11px;color:${sc};font-weight:800;margin-bottom:${status==='pending'&&isCaptain?'8px':'0'}">${sl}</div>
+      ${status==='pending'&&isCaptain?`<div style="display:flex;gap:6px">
+        <button onclick="respondInvite('${tName}','${inv.event_id}','accept')" class="inv-btn-acc">✅ Accept</button>
+        <button onclick="respondInvite('${tName}','${inv.event_id}','decline')" class="inv-btn-dec">❌ Decline</button>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function respondInvite(teamName, eventId, response){
+  const p = getProfile();
+  const captain = p ? p.username : teamName;
+  if(!wsSend({ type:'respond_invite', team_name:teamName, event_id:eventId, response, captain })){
+    try{
+      const key='cric-invitations-'+teamName;
+      const invs=JSON.parse(localStorage.getItem(key)||'[]');
+      const inv=invs.find(i=>i.event_id===eventId);
+      if(inv){ inv.status=response; inv.responded_by=captain; }
+      localStorage.setItem(key, JSON.stringify(invs));
+      renderMyInvitations(invs, teamName);
+    }catch{}
+  }
+  updateInviteInbox();
+  checkMyInvitations();
+}
+
+function handleInviteResponse(msg){
+  try{
+    if(msg.response==='accept'){
+      const events=getEvents();
+      const ev=events[parseInt(msg.event_id)];
+      if(ev&&!ev.teams.find(t=>t.name===msg.team_name)){
+        ev.teams.push({name:msg.team_name,flag:'🏏',p:0,w:0,l:0,nr:0,pts:0,rf:0,rb:0,oa:0,ob:0});
+        saveEvents(events);
+      }
+    }
+  }catch{}
+}
+
+function showInvitationToast(msg){
+  const badge=document.getElementById('notif-badge'); if(badge) badge.style.display='block';
+}
+
+// ── Notifications ──────────────────────────────────────
+function openNotifications(){ openModal('notif-modal'); try{ const p=getProfile(); if(p) document.getElementById('notif-team-name').value=p.teamName||''; }catch{} }
+function fetchNotifications(){
+  const name=document.getElementById('notif-team-name').value.trim().toUpperCase();
+  if(!name) return;
+  if(!wsSend({ type:'get_notifications', name })){ renderNotifications([]); }
+  document.getElementById('notif-badge').style.display='none';
+}
+function renderNotifications(list){
+  const el=document.getElementById('notif-list');
+  if(!el) return;
+  if(!list||!list.length){ el.innerHTML='<div style="text-align:center;color:var(--muted);font-size:13px;padding:20px">No notifications.</div>'; return; }
+  el.innerHTML=list.slice().reverse().map(n=>`<div style="padding:10px 12px;background:${n.read?'var(--card2)':'rgba(0,229,118,0.05)'};border:1px solid ${n.read?'var(--border)':'rgba(0,229,118,0.2)'};border-radius:10px">
+    <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px">${n.text}</div>
+    <div style="font-size:10px;color:var(--muted)">${new Date(n.ts).toLocaleString()}</div>
+  </div>`).join('');
+}
+
+// ── Reminders ─────────────────────────────────────────
+let _scheduledMatches=[];
+function openReminderModal(){
+  openModal('reminder-modal');
+  const now=new Date(); now.setMinutes(0); now.setSeconds(0); now.setHours(now.getHours()+1);
+  try{ document.getElementById('rem-datetime').value=now.toISOString().slice(0,16); }catch{}
+  try{ _scheduledMatches=JSON.parse(localStorage.getItem('cric-reminders')||'[]'); }catch{}
+  renderScheduledMatches();
+}
+function scheduleMatchReminder(){
+  const matchName=document.getElementById('rem-match-name').value.trim();
+  const team1=document.getElementById('rem-team1').value.trim().toUpperCase();
+  const team2=document.getElementById('rem-team2').value.trim().toUpperCase();
+  const dt=document.getElementById('rem-datetime').value;
+  if(!matchName||!team1||!team2||!dt){ alert('Fill all fields'); return; }
+  const entry={ id:Date.now().toString(), match_name:matchName||`${team1} vs ${team2}`, team1, team2, match_time_iso:new Date(dt).toISOString() };
+  if(!wsSend({ type:'schedule_match',...entry })){ _scheduledMatches.push(entry); try{ localStorage.setItem('cric-reminders',JSON.stringify(_scheduledMatches)); }catch{} scheduleLocalReminder(entry); alert(`⏰ Reminder set!`); renderScheduledMatches(); }
+}
+function scheduleLocalReminder(entry){
+  if(!('Notification' in window)) return;
+  Notification.requestPermission().then(perm=>{
+    if(perm!=='granted') return;
+    const matchTime=new Date(entry.match_time_iso).getTime();
+    const now=Date.now();
+    const morning=new Date(entry.match_time_iso); morning.setHours(8,0,0,0);
+    const morningDelay=morning.getTime()-now;
+    if(morningDelay>0) setTimeout(()=>new Notification('🏏 CricLive — Match Today!',{body:`${entry.team1} vs ${entry.team2} at ${new Date(entry.match_time_iso).toLocaleTimeString()}`}),morningDelay);
+    const oneHour=matchTime-3600000-now;
+    if(oneHour>0) setTimeout(()=>new Notification('⏰ CricLive — 1 Hour to Go!',{body:`${entry.team1} vs ${entry.team2} starts in 1 hour!`}),oneHour);
+  });
+}
+function renderScheduledMatches(){
+  const el=document.getElementById('rem-scheduled-list'); if(!el) return;
+  if(!_scheduledMatches.length){ el.innerHTML='<div style="font-size:11px;color:var(--muted);text-align:center">No reminders set</div>'; return; }
+  el.innerHTML=_scheduledMatches.map((m,i)=>`<div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px">
+    <div style="flex:1"><div style="font-size:12px;font-weight:800">${m.team1} vs ${m.team2}</div><div style="font-size:10px;color:var(--muted)">${new Date(m.match_time_iso).toLocaleString()}</div></div>
+    <button onclick="removeReminder(${i})" style="background:none;border:none;color:var(--danger);font-size:16px;cursor:pointer">×</button>
+  </div>`).join('');
+}
+function removeReminder(i){ _scheduledMatches.splice(i,1); try{ localStorage.setItem('cric-reminders',JSON.stringify(_scheduledMatches)); }catch{} renderScheduledMatches(); }
+
+// ── Tab switching ──────────────────────────────────────
+function evTab(name, btn){
+  document.querySelectorAll('.ev-tab-pane').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ev-tab-btn').forEach(b=>b.classList.remove('on'));
+  const pane=document.getElementById('ev-tab-'+name);
+  if(pane) pane.classList.add('on');
+  if(btn) btn.classList.add('on');
+  if(name==='chat'){
+    // Load chat messages for this event into preview
+    if(_chatEventId){ 
+      if(!wsSend({ type:'get_chat', event_id:_chatEventId })){
+        renderChatPreview(_dockMessages[_chatEventId]||[]);
+      }
+    }
+  }
+  if(name==='invites') renderInviteTeamsList(_currentEvIdx);
+  if(name==='fixtures') renderFixtureCards(_currentEvIdx);
+}
+
+// ── Shared utilities ───────────────────────────────────
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function openModal(id){ const el=document.getElementById(id); if(el){ el.style.display='flex'; el.classList.add('open'); } }
+function closeModal(id){ const el=document.getElementById(id); if(el){ el.style.display='none'; el.classList.remove('open'); } }
+document.querySelectorAll('.modal-bg').forEach(bg=>bg.addEventListener('click',e=>{ if(e.target===bg) bg.style.display='none'; }));
+
+// ── Init ───────────────────────────────────────────────
+connectWS();
+pollLS();
+refreshPicklists();
+refreshEventTeamPick();
+updateProfileBanner();
+updateInviteInbox();
+// Request notification permission early
+if('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+// Set default sched start date to today
+try{ const d = new Date().toISOString().slice(0,10); document.getElementById('sched-start-date').value = d; }catch{}
+</script>
+</body>
+</html>

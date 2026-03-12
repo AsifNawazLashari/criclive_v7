@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>CricLive — Live Score</title>
+<link rel="manifest" href="manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+/* ══ RESET ══════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; -webkit-tap-highlight-color: transparent; }
+
+/* ══ THEMES ═════════════════════════════════════ */
+:root { --transition: all 0.25s ease; }
+
+[data-theme="dark"] {
+  --bg:#0a0f1e; --bg2:#0d1525; --surface:#111d30; --card:#142038; --card2:#192745;
+  --border:rgba(255,255,255,0.07); --text:#e8f4ff; --text2:#b0cce8; --muted:#5a7fa0;
+  --accent:#00e576; --accent2:#ffb020; --accent3:#4da3ff;
+  --danger:#ff4060; --gold:#ffd700; --purple:#a78bfa;
+  --shadow: 0 2px 12px rgba(0,0,0,0.4); --shadow-lg: 0 6px 28px rgba(0,0,0,0.5);
+  --neu-dark:rgba(0,0,0,0.4); --neu-light:rgba(255,255,255,0.04);
+  --header-bg: linear-gradient(135deg,#111f35,#0d1829);
+}
+[data-theme="light"] {
+  --bg:#f0ede8; --bg2:#ebe7e2; --surface:#fff; --card:#fff; --card2:#f7f5f0;
+  --border:#d0ccc6; --text:#1a1a1a; --text2:#2d2d2d; --muted:#7a7670;
+  --accent:#00843D; --accent2:#FFB81C; --accent3:#003087;
+  --danger:#c0392b; --gold:#b8860b; --purple:#6d28d9;
+  --shadow: 0 2px 10px rgba(0,0,0,0.08); --shadow-lg: 0 6px 24px rgba(0,0,0,0.12);
+  --neu-dark:rgba(160,155,148,0.5); --neu-light:rgba(255,255,255,0.85);
+  --header-bg: linear-gradient(135deg,#00843D,#003087);
+}
+[data-theme="google"] {
+  --bg:#f8f9fa; --bg2:#f1f3f4; --surface:#fff; --card:#fff; --card2:#f1f3f4;
+  --border:#dadce0; --text:#202124; --text2:#3c4043; --muted:#80868b;
+  --accent:#1a73e8; --accent2:#34a853; --accent3:#ea4335;
+  --danger:#ea4335; --gold:#fbbc04; --purple:#9334e6;
+  --shadow: 0 1px 3px rgba(60,64,67,0.15),0 2px 6px rgba(60,64,67,0.1);
+  --shadow-lg: 0 2px 8px rgba(60,64,67,0.2),0 4px 16px rgba(60,64,67,0.12);
+  --neu-dark:rgba(60,64,67,0.15); --neu-light:rgba(255,255,255,0.9);
+  --header-bg: linear-gradient(135deg,#1a73e8,#34a853);
+}
+[data-theme="ashes"] {
+  --bg:#f5f2eb; --bg2:#ede9df; --surface:#fff; --card:#fff; --card2:#f0ede4;
+  --border:#d4c9b0; --text:#2c2418; --text2:#4a3c28; --muted:#8a7a60;
+  --accent:#00843D; --accent2:#FFB81C; --accent3:#003087;
+  --danger:#c0392b; --gold:#b8860b; --purple:#6d28d9;
+  --shadow: 0 2px 10px rgba(0,0,0,0.08); --shadow-lg: 0 6px 24px rgba(0,0,0,0.12);
+  --neu-dark:rgba(150,130,100,0.25); --neu-light:rgba(255,255,255,0.9);
+  --header-bg: linear-gradient(135deg,#00843D,#003087);
+}
+
+/* ── SECTION PANELS (show only active section) ── */
+.v-section { display: none; }
+.v-section.active { display: block; }
+
+/* ══ BASE ════════════════════════════════════════ */
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  padding-bottom: 70px; /* space for fixed bottom nav */
+}
+
+/* ══ TOP NAV ═════════════════════════════════════ */
+.top-nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  font-family: 'Bebas Neue'; font-size: 24px; letter-spacing: 3px;
+  color: var(--accent); display: flex; align-items: center; gap: 6px;
+}
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+.live-badge {
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(255,64,96,0.12); border: 1px solid rgba(255,64,96,0.3);
+  border-radius: 20px; padding: 4px 10px;
+  font-size: 10px; font-weight: 800; color: #ff4060; letter-spacing: 1.5px;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.live-dot { width:6px; height:6px; border-radius:50%; background:#ff4060; animation:blink 1.2s infinite; }
+.theme-btn {
+  width:36px; height:36px; border-radius:10px; border:none; cursor:pointer;
+  background:var(--card2); color:var(--text); font-size:16px;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow: 3px 3px 7px var(--neu-dark), -2px -2px 5px var(--neu-light);
+}
+.home-btn {
+  width:34px; height:34px; border-radius:9px;
+  background:var(--card2); border:1px solid var(--border);
+  color:var(--muted); text-decoration:none; font-size:15px;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* ══ CONNECTION BADGE ════════════════════════════ */
+.conn-badge {
+  position: fixed; top: 58px; right: 12px; z-index: 200;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 4px 10px;
+  font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; gap: 5px;
+  box-shadow: var(--shadow);
+}
+.conn-dot { width:7px; height:7px; border-radius:50%; }
+.conn-dot.live { background:#00e576; }
+.conn-dot.sync { background:var(--accent2); }
+.conn-dot.offline { background:#ff4060; }
+
+/* ══ MAIN CONTENT ════════════════════════════════ */
+main { max-width: 680px; margin: 0 auto; padding: 14px 12px 20px; }
+
+/* ══ SECTION LABELS ══════════════════════════════ */
+.section-lbl {
+  font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted); padding: 18px 0 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-lbl::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* ══ CARD BASE ═══════════════════════════════════ */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.card-hd {
+  padding: 11px 14px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-title { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.card-badge { font-size: 11px; font-weight: 700; color: var(--accent); }
+.card-body { padding: 12px 14px; }
+
+/* ══ SCOREBOARD ══════════════════════════════════ */
+.scoreboard {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; margin-bottom: 12px; overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.sb-top {
+  background: var(--header-bg);
+  padding: 14px 16px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+}
+.sb-match-type { font-size: 9px; font-weight: 800; letter-spacing: 2px; color: rgba(255,255,255,0.65); text-transform: uppercase; margin-bottom: 2px; }
+.sb-match-name { font-family: 'Bebas Neue'; font-size: 20px; letter-spacing: 2px; color: #fff; line-height: 1.1; }
+.sb-venue { font-size: 10px; color: rgba(255,255,255,0.55); margin-top: 3px; }
+.sb-innings-tag {
+  background: rgba(255,255,255,0.18); backdrop-filter: blur(4px);
+  border-radius: 8px; padding: 5px 11px;
+  font-size: 10px; font-weight: 800; color: #fff; white-space: nowrap;
+  flex-shrink: 0; margin-top: 2px;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.teams-row {
+  display: grid; grid-template-columns: 1fr 48px 1fr;
+  align-items: center; padding: 16px 16px 12px; gap: 4px;
+}
+.team-blk { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.team-flag {
+  width: 48px; height: 48px; border-radius: 50%; background: var(--card2);
+  display: flex; align-items: center; justify-content: center; font-size: 26px;
+  border: 2px solid var(--border); transition: all 0.3s; flex-shrink: 0;
+}
+.team-blk.batting .team-flag {
+  border-color: var(--accent); box-shadow: 0 0 16px rgba(0,229,118,0.35);
+}
+[data-theme="google"] .team-blk.batting .team-flag { border-color:#1a73e8; box-shadow: 0 0 16px rgba(26,115,232,0.35); }
+[data-theme="ashes"] .team-blk.batting .team-flag { border-color:#00843D; box-shadow: 0 0 16px rgba(0,132,61,0.3); }
+.team-code { font-family:'Bebas Neue'; font-size:14px; letter-spacing:1.5px; color:var(--text2); text-align:center; }
+.team-score { font-family:'JetBrains Mono'; font-size:28px; font-weight:700; color:var(--text); line-height:1; text-align:center; white-space:nowrap; }
+.team-overs { font-size:10px; color:var(--muted); font-weight:600; text-align:center; }
+.vs-col { text-align:center; display:flex; flex-direction:column; align-items:center; gap:3px; padding:0 2px; }
+.vs-text { font-family:'Bebas Neue'; font-size:18px; color:var(--muted); }
+.match-status { font-size:8px; font-weight:800; color:var(--accent); text-transform:uppercase; letter-spacing:0.8px; text-align:center; max-width:44px; word-break:break-word; line-height:1.2; }
+.rate-row { display:flex; border-top:1px solid var(--border); }
+.rate-cell { flex:1; text-align:center; padding:10px 4px; border-right:1px solid var(--border); }
+.rate-cell:last-child { border-right:none; }
+.rate-lbl { font-size:9px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.5px; }
+.rate-val { font-family:'JetBrains Mono'; font-size:16px; font-weight:700; color:var(--text); margin-top:3px; }
+
+/* ══ TARGET STRIP ════════════════════════════════ */
+.target-strip {
+  background: linear-gradient(135deg,rgba(255,176,32,0.1),rgba(255,64,96,0.06));
+  border: 1px solid rgba(255,176,32,0.25);
+  border-radius: 14px; padding: 10px 14px;
+  display: flex; margin-bottom: 12px;
+}
+.tgt-item { flex:1; text-align:center; border-right:1px solid rgba(255,176,32,0.15); }
+.tgt-item:last-child { border-right:none; }
+.tgt-val { font-family:'JetBrains Mono'; font-size:20px; font-weight:700; color:var(--accent2); }
+.tgt-lbl { font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:700; margin-top:1px; }
+
+/* ══ THIS OVER ════════════════════════════════════ */
+.over-card {
+  background:var(--card); border:1px solid var(--border); border-radius:14px;
+  padding:12px 14px; margin-bottom:12px; box-shadow:var(--shadow);
+}
+.over-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.over-title { font-size:11px; font-weight:800; color:var(--text); letter-spacing:0.5px; }
+.over-runs { font-family:'JetBrains Mono'; font-size:11px; font-weight:700; color:var(--accent); }
+.ball-row { display:flex; gap:6px; flex-wrap:wrap; }
+.ball-chip {
+  width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-family:'JetBrains Mono'; font-size:12px; font-weight:700;
+  border: 1.5px solid var(--border);
+}
+.b0{background:var(--card2);color:var(--muted);}
+.b1{background:rgba(0,229,118,0.1);color:var(--accent);border-color:rgba(0,229,118,0.3);}
+.b4{background:rgba(77,163,255,0.12);color:var(--accent3);border-color:rgba(77,163,255,0.3);font-weight:800;}
+.b6{background:rgba(255,215,0,0.12);color:var(--gold);border-color:rgba(255,215,0,0.3);font-weight:800;}
+.bW{background:rgba(255,64,96,0.12);color:var(--danger);border-color:rgba(255,64,96,0.3);}
+.bWd{background:rgba(255,176,32,0.1);color:var(--accent2);border-color:rgba(255,176,32,0.25);}
+.bNb{background:rgba(168,85,247,0.1);color:var(--purple);border-color:rgba(168,85,247,0.25);}
+
+/* ══ PULSE ═══════════════════════════════════════ */
+.pulse-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:12px 14px; }
+.pulse-item { text-align:center; }
+.pulse-val { font-family:'JetBrains Mono'; font-size:22px; font-weight:700; }
+.pulse-val.green { color:var(--accent); }
+.pulse-val.gold  { color:var(--gold); }
+.pulse-val.red   { color:var(--danger); }
+.pulse-val.blue  { color:var(--accent3); }
+.pulse-lbl { font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:700; margin-top:2px; }
+.achiev-row { display:flex; gap:6px; flex-wrap:wrap; padding:0 14px 12px; }
+.achiev-chip { background:rgba(255,215,0,0.1); border:1px solid rgba(255,215,0,0.25); border-radius:20px; padding:3px 10px; font-size:10px; font-weight:800; color:var(--gold); }
+
+/* ══ BATTING TABLE ════════════════════════════════ */
+.bat-table { width:100%; border-collapse:collapse; font-size:12px; }
+.bat-table th { padding:7px 10px; text-align:left; font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); border-bottom:1px solid var(--border); }
+.bat-table th:not(:first-child) { text-align:center; }
+.bat-table td { padding:9px 10px; border-bottom:1px solid rgba(128,128,128,0.06); }
+.bat-table td:not(:first-child) { text-align:center; font-family:'JetBrains Mono'; }
+.bat-table tr:last-child td { border-bottom:none; }
+.bat-table tr.on-strike td:first-child { color:var(--accent); font-weight:800; }
+.striker-arrow { color:var(--accent); margin-right:4px; font-size:10px; }
+.bat-sr { color:var(--muted); }
+.partnership-bar { padding:8px 14px 12px; }
+.p-row { display:flex; justify-content:space-between; font-size:11px; font-weight:700; margin-bottom:6px; }
+.p-track { height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
+.p-fill { height:100%; background:var(--accent); border-radius:2px; transition:width 0.5s; }
+
+/* ══ BOWLER ══════════════════════════════════════ */
+.bowl-row { display:flex; align-items:center; gap:12px; padding:12px 14px; }
+.bowl-name-blk .bowl-nm { font-size:15px; font-weight:800; color:var(--text); }
+.bowl-name-blk .bowl-tp { font-size:10px; color:var(--muted); font-weight:600; margin-top:2px; }
+.bowl-stats { display:flex; gap:14px; flex:1; justify-content:flex-end; }
+.bstat { text-align:center; }
+.bstat-val { font-family:'JetBrains Mono'; font-size:16px; font-weight:700; color:var(--text); }
+.bstat-lbl { font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:0.3px; font-weight:700; }
+
+/* ══ ANALYTICS ═══════════════════════════════════ */
+.win-wrap { display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center; padding:12px 14px; }
+.win-ring-wrap { width:100px; height:100px; margin:0 auto; position:relative; }
+.win-ring-wrap canvas { position:absolute; inset:0; }
+.win-ring-inner { position:relative; z-index:1; width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.win-pct { font-family:'JetBrains Mono'; font-size:22px; font-weight:700; }
+.win-team { font-size:9px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.5px; }
+.win-stats { display:flex; flex-direction:column; gap:8px; }
+.win-stat { display:flex; justify-content:space-between; font-size:12px; }
+.win-stat-lbl { color:var(--muted); font-weight:600; }
+.win-stat-val { font-family:'JetBrains Mono'; font-weight:700; }
+.partner-wrap { display:flex; align-items:center; gap:14px; padding:12px 14px; }
+.partner-canvas-wrap { width:80px; height:80px; flex-shrink:0; position:relative; }
+.partner-canvas-wrap canvas { position:absolute; inset:0; }
+.partner-info { flex:1; }
+.partner-row { display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; }
+.partner-nm { font-weight:800; }
+.partner-runs { font-family:'JetBrains Mono'; font-weight:700; }
+.partner-bar-wrap { height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
+.partner-bar { height:100%; border-radius:2px; transition:width 0.5s; }
+
+/* ══ WAGON WHEEL ══════════════════════════════════ */
+.ww-filter-row { display:flex; gap:7px; flex-wrap:wrap; padding:10px 14px 6px; }
+.ww-btn {
+  padding:6px 14px; border-radius:20px; border:none;
+  background:var(--card2); color:var(--muted); font-size:11px; font-weight:800;
+  cursor:pointer; font-family:'Nunito'; transition:all 0.15s;
+}
+.ww-btn.on { color:var(--accent); background:rgba(0,229,118,0.1); }
+.ww-canvas-wrap { max-width:300px; margin:0 auto; padding:8px 14px; }
+.ww-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:8px 14px 12px; }
+.ww-stat { background:var(--card2); border-radius:10px; padding:10px; text-align:center; }
+.ww-stat-val { font-family:'JetBrains Mono'; font-size:20px; font-weight:700; }
+.ww-stat-lbl { font-size:9px; color:var(--muted); text-transform:uppercase; font-weight:700; margin-top:2px; }
+
+/* ══ BOUNDARY CARD ════════════════════════════════ */
+.boundary-body {
+  position:relative; min-height:120px; overflow:hidden;
+  background:linear-gradient(135deg,#000814,#001233);
+}
+.boundary-canvas { display:block; width:100%; height:140px; }
+.boundary-badge {
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; pointer-events:none;
+}
+.boundary-idle { color:var(--muted); font-size:12px; font-weight:600; }
+.boundary-badge.pop { animation:bpop 0.4s cubic-bezier(0.34,1.5,0.64,1); }
+@keyframes bpop { from{transform:scale(0.4);opacity:0} to{transform:scale(1);opacity:1} }
+.bnum { font-family:'Bebas Neue'; line-height:1; text-shadow:0 0 20px currentColor; }
+.bnum.four { font-size:clamp(44px,13vw,76px); color:#4da3ff; }
+.bnum.six  { font-size:clamp(52px,15vw,88px); color:#ffd700; }
+.bword { font-family:'Bebas Neue'; font-size:clamp(13px,3.5vw,18px); letter-spacing:4px; margin-top:-4px; }
+.bword.four { color:#4da3ff; }
+.bword.six  { color:#ffd700; }
+.bbat { font-size:10px; font-weight:800; color:rgba(255,255,255,0.55); margin-top:4px; letter-spacing:1px; }
+
+/* ══ COMMENTARY ══════════════════════════════════ */
+.comm-list { max-height:none; overflow-y:visible; padding:4px 0; }
+.comm-list::-webkit-scrollbar { width:3px; }
+.comm-list::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+.comm-item { display:flex; align-items:flex-start; gap:10px; padding:10px 14px; border-bottom:1px solid rgba(128,128,128,0.06); }
+.comm-item:last-child { border-bottom:none; }
+.comm-over { font-family:'JetBrains Mono'; font-size:10px; color:var(--muted); min-width:36px; margin-top:3px; }
+.comm-text { font-size:12px; font-weight:600; color:var(--text2); line-height:1.4; flex:1; }
+.comm-text.is-wicket { color:var(--danger); font-weight:800; }
+.comm-text.is-six { color:var(--gold); font-weight:800; }
+
+/* ══ SCORECARD TABLES ════════════════════════════ */
+.sc-table { width:100%; border-collapse:collapse; font-size:11px; }
+.sc-table th { padding:6px 8px; text-align:left; font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:0.3px; color:var(--muted); border-bottom:1px solid var(--border); background:var(--card2); }
+.sc-table th:not(:first-child) { text-align:center; }
+.sc-table td { padding:7px 8px; border-bottom:1px solid rgba(128,128,128,0.05); }
+.sc-table td:not(:first-child) { text-align:center; font-family:'JetBrains Mono'; }
+.sc-table tr:last-child td { border-bottom:none; }
+.sc-total { font-weight:900; background:var(--card2); }
+.sc-total td { padding:8px; }
+
+/* ══ FOW ══════════════════════════════════════════ */
+.fow-list { padding:10px 14px; display:flex; flex-direction:column; gap:6px; }
+.fow-chip { background:var(--card2); border-left:3px solid var(--danger); border-radius:8px; padding:7px 10px; }
+.fow-score { font-family:'JetBrains Mono'; font-size:15px; font-weight:700; color:var(--danger); }
+.fow-detail { font-size:10px; color:var(--muted); margin-top:1px; font-weight:600; }
+
+/* ══ TAB BAR ══════════════════════════════════════ */
+.tab-bar { display:flex; overflow-x:auto; border-bottom:1px solid var(--border); }
+.tab-bar::-webkit-scrollbar { display:none; }
+.tab-btn {
+  flex-shrink:0; padding:11px 14px; background:none; border:none;
+  border-bottom:2.5px solid transparent; color:var(--muted);
+  font-family:'Nunito'; font-size:11px; font-weight:800;
+  cursor:pointer; white-space:nowrap; transition:all 0.15s;
+}
+.tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+[data-theme="light"] .tab-btn.active { color:#00843D; border-bottom-color:#00843D; }
+[data-theme="google"] .tab-btn.active { color:#1a73e8; border-bottom-color:#1a73e8; }
+[data-theme="ashes"] .tab-btn.active { color:#00843D; border-bottom-color:#00843D; }
+.tab-pane { display:none; }
+.tab-pane.active { display:block; }
+
+/* ══ CHARTS ══════════════════════════════════════ */
+.chart-wrap { padding:12px 14px; }
+
+/* ══ BOTTOM NAV ══════════════════════════════════ */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 999;
+  background: var(--bg);
+  border-top: 1.5px solid var(--border);
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  height: 60px;
+}
+.bnav-btn {
+  flex: 1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:3px; padding:6px 4px; background:none; border:none;
+  color:var(--muted); font-family:'Nunito'; font-size:9px; font-weight:800;
+  letter-spacing:0.3px; text-transform:uppercase; cursor:pointer;
+  transition:color 0.15s; -webkit-tap-highlight-color:transparent;
+}
+.bnav-btn .ico { font-size:18px; }
+.bnav-btn.on { color:var(--accent); }
+[data-theme="light"] .bnav-btn.on { color:#00843D; }
+[data-theme="google"] .bnav-btn.on { color:#1a73e8; }
+[data-theme="ashes"] .bnav-btn.on { color:#00843D; }
+
+/* ══ RESULT OVERLAY ══════════════════════════════ */
+#result-overlay {
+  display:none; position:fixed; inset:0; z-index:9999;
+  background:rgba(0,0,0,0.88);
+  align-items:center; justify-content:center;
+  flex-direction:column; text-align:center; padding:32px;
+}
+
+/* ══ TOAST ═══════════════════════════════════════ */
+#toast-stack { position:fixed; bottom:70px; left:12px; right:12px; z-index:9990; display:flex; flex-direction:column-reverse; gap:8px; pointer-events:none; }
+.toast { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:10px 14px; display:flex; align-items:center; gap:10px; box-shadow:var(--shadow-lg); animation:slideUp 0.3s ease; pointer-events:auto; }
+@keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+.toast-ico { font-size:22px; flex-shrink:0; }
+.toast-title { font-size:13px; font-weight:800; }
+.toast-msg { font-size:11px; color:var(--muted); margin-top:1px; }
+
+/* ══ PIP BUTTON ══════════════════════════════════ */
+#pip-btn { display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:20px; border:none; background:var(--card2); color:var(--accent3); font-family:'Nunito'; font-size:12px; font-weight:700; cursor:pointer; }
+
+/* ══ RESPONSIVE ══════════════════════════════════ */
+@media(max-width:480px){
+  .teams-row { grid-template-columns:1fr 44px 1fr; padding:12px 10px 10px; }
+  .team-score { font-size:24px; }
+  .team-flag { width:38px; height:38px; font-size:20px; }
+}
+
+/* ══ SECTION VISIBILITY ════════════════════════ */
+.sec-live, .sec-commentary, .sec-scorecard, .sec-shots, .sec-charts { display: none; }
+.sec-live.active, .sec-commentary.active, .sec-scorecard.active, .sec-shots.active, .sec-charts.active { display: block; }
+
+@keyframes ballPop { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+@keyframes bounceIn { from{transform:scale(0.5);opacity:0} to{transform:scale(1);opacity:1} }
+
+</style>
+</head>
+<body>
+
+<!-- MULTI-MATCH SELECTOR OVERLAY -->
+<div id="multi-match-overlay" style="display:none;position:fixed;inset:0;z-index:9998;background:var(--bg);overflow-y:auto">
+  <div style="max-width:480px;margin:0 auto;padding:20px 16px 40px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;padding-top:calc(env(safe-area-inset-top,0px))">
+      <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:20px">🏏</div>
+      <div>
+        <div style="font-family:'Bebas Neue';font-size:24px;letter-spacing:3px;color:var(--text)">CRICLIVE</div>
+        <div style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1px">SELECT A LIVE MATCH TO WATCH</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;border:1px solid rgba(255,64,96,0.3);background:rgba(255,64,96,0.08);width:fit-content;margin-bottom:18px">
+      <span style="width:7px;height:7px;border-radius:50%;background:#ff4060;display:inline-block;animation:blink 1.2s infinite"></span>
+      <span style="font-size:10px;font-weight:800;color:#ff4060;letter-spacing:2px" id="mm-count-label">2 MATCHES LIVE</span>
+    </div>
+    <div id="mm-match-cards" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div style="margin-top:20px;text-align:center">
+      <a href="index.html" style="font-size:11px;color:var(--muted);font-weight:700;text-decoration:none">← Back to Home</a>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIF PROMPT (hidden) -->
+<div id="notif-prompt" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:linear-gradient(135deg,#00843D,#003087);padding:10px 16px;align-items:center;gap:12px;box-shadow:0 4px 20px rgba(0,0,0,0.3)">
+  <span style="font-size:22px">🔔</span>
+  <div style="flex:1;font-size:12px;color:#fff;font-weight:700;line-height:1.4">Enable notifications for live score updates</div>
+  <button onclick="requestNotifPermission()" style="background:#FFB81C;color:#000;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer">Enable</button>
+  <button onclick="document.getElementById('notif-prompt').style.display='none'" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:6px;padding:7px 8px;cursor:pointer">✕</button>
+</div>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <div style="display:flex;align-items:center;gap:10px">
+    <a href="index.html" class="home-btn">🏠</a>
+    <div class="nav-logo">🏏 CRICLIVE</div>
+  </div>
+  <div class="nav-actions">
+    <button id="switch-match-btn" onclick="switchMatch()" style="display:none;padding:5px 12px;border-radius:20px;border:1px solid rgba(77,163,255,0.35);background:rgba(77,163,255,0.12);color:#7ec8ff;font-family:'Nunito',sans-serif;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap">⇄ Switch</button>
+    <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+    <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+  </div>
+</nav>
+
+<!-- CONNECTION BADGE -->
+<div class="conn-badge" id="conn-badge">
+  <div class="conn-dot sync" id="conn-dot"></div>
+  <span id="conn-text">Connecting...</span>
+</div>
+
+<!-- TOAST STACK -->
+<div id="toast-stack"></div>
+
+<!-- RESULT OVERLAY -->
+<div id="result-overlay">
+  <div style="font-size:68px;margin-bottom:16px">🏆</div>
+  <div style="font-family:'Bebas Neue';font-size:12px;letter-spacing:4px;color:rgba(255,255,255,0.5);margin-bottom:6px">MATCH COMPLETE</div>
+  <div style="font-family:'Bebas Neue';font-size:clamp(26px,7vw,40px);letter-spacing:3px;color:#ffd700;margin-bottom:8px;line-height:1.1" id="result-text">—</div>
+  <div id="result-reason" style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.5);margin-bottom:8px;max-width:300px;line-height:1.5"></div>
+  <div id="result-scores" style="font-family:'JetBrains Mono';font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:24px;padding:10px 16px;background:rgba(255,255,255,0.05);border-radius:10px;border:1px solid rgba(255,255,255,0.1)"></div>
+  <button onclick="document.getElementById('result-overlay').style.display='none'" style="padding:12px 30px;background:#00e576;color:#000;border:none;border-radius:14px;font-family:'Nunito';font-size:15px;font-weight:900;cursor:pointer;margin-bottom:10px">✓ Dismiss</button>
+  <a href="index.html" style="font-size:12px;color:rgba(255,255,255,0.4);text-decoration:none;font-weight:700">🏠 Return to Home</a>
+</div>
+
+<!-- MAIN -->
+<main>
+
+  <!-- ═══ SEC: LIVE (default active) ═══ -->
+  <div class="sec-live active" id="sec-live">
+  <!-- LIVE MATCH -->
+  <div class="section-lbl">🎯 Live Match</div>
+
+  <div id="target-strip" class="target-strip" style="display:none">
+    <div class="tgt-item"><div class="tgt-val" id="t-target">—</div><div class="tgt-lbl">Target</div></div>
+    <div class="tgt-item"><div class="tgt-val" id="t-needed">—</div><div class="tgt-lbl">Need</div></div>
+    <div class="tgt-item"><div class="tgt-val" id="t-balls">—</div><div class="tgt-lbl">Balls</div></div>
+    <div class="tgt-item"><div class="tgt-val" id="t-rrr">—</div><div class="tgt-lbl">RRR</div></div>
+  </div>
+
+  <div class="scoreboard">
+    <div class="sb-top">
+      <div>
+        <div class="sb-match-type" id="sb-match-type">T20</div>
+        <div class="sb-match-name" id="sb-match-name">— vs —</div>
+        <div class="sb-venue" id="sb-venue">📍 —</div>
+      </div>
+      <div class="sb-innings-tag" id="sb-innings">1st Innings</div>
+    </div>
+    <div class="teams-row">
+      <div class="team-blk" id="t1-block">
+        <div class="team-flag" id="t1-flag">🏏</div>
+        <div class="team-code" id="t1-name">T1</div>
+        <div class="team-score" id="t1-score">—</div>
+        <div class="team-overs" id="t1-overs">—</div>
+      </div>
+      <div class="vs-col">
+        <div class="vs-text">VS</div>
+        <div class="match-status" id="match-status">—</div>
+      </div>
+      <div class="team-blk" id="t2-block">
+        <div class="team-flag" id="t2-flag">🏏</div>
+        <div class="team-code" id="t2-name">T2</div>
+        <div class="team-score" id="t2-score">—</div>
+        <div class="team-overs" id="t2-overs">Yet to bat</div>
+      </div>
+    </div>
+    <div class="rate-row">
+      <div class="rate-cell"><div class="rate-lbl">Run Rate</div><div class="rate-val" id="crr">0.00</div></div>
+      <div class="rate-cell"><div class="rate-lbl">Last 5 Overs</div><div class="rate-val" id="last5">—</div></div>
+      <div class="rate-cell"><div class="rate-lbl">Projected</div><div class="rate-val" id="projected">—</div></div>
+    </div>
+  </div>
+
+  <div class="over-card">
+    <div class="over-header">
+      <div class="over-title" id="over-label">🔴 Over 1</div>
+      <div class="over-runs" id="over-runs-badge">0 runs</div>
+    </div>
+    <div class="ball-row" id="ball-track">
+      <span style="color:var(--muted);font-size:12px;font-weight:600">Awaiting delivery...</span>
+    </div>
+  </div>
+
+  <!-- MATCH PULSE -->
+  <div class="section-lbl">⚡ Match Pulse</div>
+  <div class="card">
+    <div class="pulse-grid">
+      <div class="pulse-item"><div class="pulse-val green" id="pulse-4s">0</div><div class="pulse-lbl">Fours</div></div>
+      <div class="pulse-item"><div class="pulse-val gold"  id="pulse-6s">0</div><div class="pulse-lbl">Sixes</div></div>
+      <div class="pulse-item"><div class="pulse-val red"   id="pulse-wkts">0</div><div class="pulse-lbl">Wickets</div></div>
+      <div class="pulse-item"><div class="pulse-val blue"  id="pulse-extras">0</div><div class="pulse-lbl">Extras</div></div>
+    </div>
+    <div class="achiev-row" id="achievement-row"></div>
+  </div>
+
+  </div><!-- /sec-live -->
+
+  <!-- ═══ SEC: SCORECARD ═══ -->
+  <div class="sec-scorecard" id="sec-scorecard">
+
+  <!-- SCORECARDS -->
+  <div class="section-lbl">📋 Scorecards</div>
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">🏏 Batting</div>
+      <div class="card-badge" id="partnership-badge">Partnership: 0(0)</div>
+    </div>
+    <table class="bat-table">
+      <thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
+      <tbody id="bat-body"><tr><td colspan="6" style="text-align:center;padding:16px;color:var(--muted)">Waiting...</td></tr></tbody>
+    </table>
+    <div class="partnership-bar">
+      <div class="p-row"><span id="p-names">—</span><span id="p-runs">0(0)</span></div>
+      <div class="p-track"><div class="p-fill" id="p-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">🎯 Current Bowler</div>
+      <div class="card-badge" id="econ-badge">Economy: 0.00</div>
+    </div>
+    <div class="bowl-row">
+      <div class="bowl-name-blk">
+        <div class="bowl-nm" id="bowl-name">—</div>
+        <div class="bowl-tp" id="bowl-type">—</div>
+      </div>
+      <div class="bowl-stats">
+        <div class="bstat"><div class="bstat-val" id="bowl-o">0</div><div class="bstat-lbl">Overs</div></div>
+        <div class="bstat"><div class="bstat-val" id="bowl-m">0</div><div class="bstat-lbl">Mdns</div></div>
+        <div class="bstat"><div class="bstat-val" id="bowl-r">0</div><div class="bstat-lbl">Runs</div></div>
+        <div class="bstat"><div class="bstat-val" id="bowl-w">0</div><div class="bstat-lbl">Wkts</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL SCORECARD -->
+  <div class="section-lbl">📊 Full Scorecard</div>
+  <div class="card">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab2('scorecard2',this)">📋 Batting/Bowling</button>
+      <button class="tab-btn" onclick="switchTab2('fow2',this)">🚨 Wickets</button>
+    </div>
+    <div class="tab-pane active" id="tab-scorecard2">
+      <div style="overflow-x:auto"><table class="sc-table"><thead><tr><th>Batter</th><th>Dismissal</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody id="sc-bat-body"><tr><td colspan="7" style="text-align:center;padding:16px;color:var(--muted)">No data</td></tr></tbody></table></div>
+      <div style="border-top:1px solid var(--border);overflow-x:auto"><table class="sc-table"><thead><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr></thead><tbody id="sc-bowl-body"><tr><td colspan="6" style="text-align:center;padding:16px;color:var(--muted)">No data</td></tr></tbody></table></div>
+    </div>
+    <div class="tab-pane" id="tab-fow2"><div class="fow-list" id="fow-grid"><span style="color:var(--muted);font-size:13px">No wickets yet</span></div></div>
+  </div>
+
+  </div><!-- /sec-scorecard -->
+
+  <!-- ═══ SEC: CHARTS (Analytics + Boundary) ═══ -->
+  <div class="sec-charts" id="sec-charts">
+
+  <!-- ANALYTICS -->
+  <div class="section-lbl">📊 Analytics</div>
+  <div style="text-align:right;padding:0 0 8px"><button id="pip-btn" onclick="openPiP()">🪟 Pop-out Score</button></div>
+
+  <div class="card" id="win-predictor-card" style="display:none">
+    <div class="card-hd"><div class="card-title">📊 Win Predictor</div><div style="font-size:10px;color:var(--muted);font-weight:700">2nd Innings</div></div>
+    <div class="win-wrap">
+      <div class="win-ring-wrap"><canvas id="win-ring-canvas" width="100" height="100"></canvas><div class="win-ring-inner"><div class="win-pct" id="win-pct-val" style="color:var(--accent)">50%</div><div class="win-team" id="win-pct-team">—</div></div></div>
+      <div class="win-stats">
+        <div class="win-stat"><span class="win-stat-lbl">Target</span><span class="win-stat-val" id="wp-target">—</span></div>
+        <div class="win-stat"><span class="win-stat-lbl">Need</span><span class="win-stat-val" id="wp-need">—</span></div>
+        <div class="win-stat"><span class="win-stat-lbl">RRR</span><span class="win-stat-val" id="wp-rrr">—</span></div>
+        <div class="win-stat"><span class="win-stat-lbl">Balls</span><span class="win-stat-val" id="wp-balls">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="partnership-card">
+    <div class="card-hd"><div class="card-title">🤝 Partnership</div><div class="card-badge" id="partner-total-badge">0 runs</div></div>
+    <div class="partner-wrap">
+      <div class="partner-canvas-wrap"><canvas id="partner-canvas" width="80" height="80"></canvas></div>
+      <div class="partner-info">
+        <div class="partner-row"><span class="partner-nm" id="partner-striker-nm">—</span><span class="partner-runs" style="color:var(--accent)" id="partner-striker-runs">0</span></div>
+        <div class="partner-bar-wrap"><div class="partner-bar" id="partner-striker-bar" style="width:50%;background:var(--accent)"></div></div>
+        <div class="partner-row" style="margin-top:10px"><span class="partner-nm" id="partner-ns-nm">—</span><span class="partner-runs" style="color:var(--gold)" id="partner-ns-runs">0</span></div>
+        <div class="partner-bar-wrap"><div class="partner-bar" id="partner-ns-bar" style="width:50%;background:var(--gold)"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="manhattan-card" style="display:none">
+    <div class="card-hd"><div class="card-title">📊 Manhattan</div></div>
+    <div class="chart-wrap"><div id="manhattan-chart" style="width:100%;height:170px"></div></div>
+  </div>
+
+  <div class="card" id="worm-card" style="display:none">
+    <div class="card-hd"><div class="card-title">🪱 Worm</div></div>
+    <div class="chart-wrap"><div id="worm-chart" style="width:100%;height:170px"></div></div>
+  </div>
+
+  <!-- SHOT MAP -->
+  <div class="section-lbl">🏏 Shot Map</div>
+  <div class="card" id="ww-viewer-section" style="display:none">
+    <div class="card-hd">
+      <div class="card-title">Wagon Wheel</div>
+      <div class="card-badge" id="ww-total-badge">0 shots</div>
+    </div>
+    <div class="ww-filter-row">
+      <button class="ww-btn on" id="wwf-all" onclick="wwFilter('all')">All</button>
+      <button class="ww-btn" id="wwf-4" onclick="wwFilter('4')">🔵 Fours</button>
+      <button class="ww-btn" id="wwf-6" onclick="wwFilter('6')">🌟 Sixes</button>
+    </div>
+    <div class="ww-canvas-wrap"><canvas id="ww-viewer-canvas" width="300" height="300" style="width:100%;height:auto;border-radius:50%;display:block"></canvas></div>
+    <div class="ww-stats">
+      <div class="ww-stat"><div class="ww-stat-val" style="color:var(--accent3)" id="ww-v-fours">0</div><div class="ww-stat-lbl">🔵 Fours</div></div>
+      <div class="ww-stat"><div class="ww-stat-val" style="color:var(--gold)" id="ww-v-sixes">0</div><div class="ww-stat-lbl">🌟 Sixes</div></div>
+    </div>
+    <div style="padding:0 14px 12px" id="ww-zone-list"></div>
+    <div style="padding:0 14px 12px" id="ww-shot-detail-list"></div>
+  </div>
+
+  <!-- LAST BOUNDARY -->
+  <div class="section-lbl">🔵 Last Boundary</div>
+  <div class="card" id="boundary-card">
+    <div class="card-hd">
+      <div class="card-title">Boundary Replay</div>
+      <div style="font-size:11px;font-weight:800;color:var(--muted)" id="boundary-card-badge">—</div>
+    </div>
+    <div class="boundary-body" id="boundary-card-body">
+      <canvas class="boundary-canvas" id="boundary-canvas-el"></canvas>
+      <div class="boundary-badge" id="boundary-badge-inline"><div class="boundary-idle">No boundary yet</div></div>
+    </div>
+  </div>
+
+  </div><!-- /sec-charts -->
+
+  <!-- ═══ SEC: COMMENTARY ═══ -->
+  <div class="sec-commentary" id="sec-commentary">
+
+  <!-- LIVE COMMENTARY -->
+  <div class="section-lbl">📢 Live Commentary</div>
+  <div class="card" id="commentary-card">
+    <div class="card-hd">
+      <div class="card-title">Ball by Ball</div>
+      <div class="card-badge" id="comm-count-badge">0 balls</div>
+    </div>
+    <div class="comm-list" id="comm-list">
+      <div class="comm-item"><div class="comm-over">—</div><div class="ball-chip b0" style="width:28px;height:28px;flex-shrink:0">•</div><div class="comm-text">Awaiting match data...</div></div>
+    </div>
+  </div>
+
+  </div><!-- /sec-commentary -->
+
+  <!-- ═══ SEC: SHOTS (Wagon Wheel + Full Scorecard) ═══ -->
+  <div class="sec-shots" id="sec-shots">
+
+  <!-- MATCH DATA -->
+  <div class="section-lbl">📊 Match Data</div>
+  <div class="card">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('scorecard',this)">📋 Scorecard</button>
+      <button class="tab-btn" onclick="switchTab('fow',this)">🚨 Wickets</button>
+      <button class="tab-btn" onclick="switchTab('charts',this)">📊 Charts</button>
+      <button class="tab-btn" onclick="switchTab('wagonwheel',this)">🏏 Shots</button>
+    </div>
+    <div class="tab-pane active" id="tab-scorecard">
+      <div style="overflow-x:auto"><table class="sc-table"><thead><tr><th>Batter</th><th>Dismissal</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody id="sc-bat-body"><tr><td colspan="7" style="text-align:center;padding:16px;color:var(--muted)">No data</td></tr></tbody></table></div>
+      <div style="border-top:1px solid var(--border);overflow-x:auto"><table class="sc-table"><thead><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr></thead><tbody id="sc-bowl-body"><tr><td colspan="6" style="text-align:center;padding:16px;color:var(--muted)">No data</td></tr></tbody></table></div>
+    </div>
+    <div class="tab-pane" id="tab-fow"><div class="fow-list" id="fow-grid"><span style="color:var(--muted);font-size:13px">No wickets yet</span></div></div>
+    <div class="tab-pane" id="tab-charts"><div class="chart-wrap"><div id="tab-manhattan" style="width:100%;height:150px;margin-bottom:14px"></div><div id="tab-worm" style="width:100%;height:150px"></div></div></div>
+    <div class="tab-pane" id="tab-wagonwheel"><div style="padding:14px"><div style="max-width:260px;margin:0 auto 12px"><canvas id="ww-tab-canvas" width="260" height="260" style="width:100%;height:auto;border-radius:50%;display:block"></canvas></div><div id="ww-tab-list" style="font-size:12px;color:var(--muted);text-align:center">No shots yet.</div></div></div>
+  </div>
+
+  </div><!-- /sec-shots -->
+
+  <div style="text-align:center;padding:16px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:0.5px">Built by <span style="color:var(--accent)">Asif Lashari</span> · CricLive v3 · 2026</div>
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bnav-btn on" id="bn-live" onclick="showSection('live')"><div class="ico">🎯</div>Live</button>
+  <button class="bnav-btn" id="bn-score" onclick="showSection('scorecard')"><div class="ico">📋</div>Scorecard</button>
+  <button class="bnav-btn" id="bn-comm" onclick="showSection('commentary')"><div class="ico">📢</div>Commentary</button>
+  <button class="bnav-btn" id="bn-charts" onclick="showSection('charts')"><div class="ico">📊</div>Analytics</button>
+  <button class="bnav-btn" id="bn-shots" onclick="showSection('shots')"><div class="ico">📈</div>Data</button>
+</nav>
+
+
+<script>
+// ═══════════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════════
+const V_THEMES = ['dark','light','google','ashes'];
+let theme = localStorage.getItem('cric-theme') || 'dark';
+if (!V_THEMES.includes(theme)) theme = 'dark';
+document.documentElement.setAttribute('data-theme', theme);
+const V_ICONS = {dark:'☀️',light:'🌙',google:'🎨',ashes:'🌿'};
+document.getElementById('theme-btn').textContent = V_ICONS[theme]||'☀️';
+
+function toggleTheme() {
+  const idx = V_THEMES.indexOf(theme);
+  theme = V_THEMES[(idx+1) % V_THEMES.length];
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('cric-theme', theme);
+  document.getElementById('theme-btn').textContent = V_ICONS[theme]||'☀️';
+}
+
+// ═══════════════════════════════════════════════
+// STATE & SYNC
+// ═══════════════════════════════════════════════
+let S = null;
+let prevCommentaryLen = 0;
+let wsRetryTimer = null;
+let ws = null;
+
+const WS_URL = `ws://${location.hostname}:8765`;
+
+// ═══════════════════════════════════════════════
+// MULTI-MATCH SELECTOR
+// ═══════════════════════════════════════════════
+function checkMultiMatch() {
+  // Check if there are multiple live match states stored
+  // Multi-match channels use keys: cricketMatchState, cricketMatchState_2, cricketMatchState_3...
+  const liveMatches = [];
+  const keys = ['cricketMatchState', 'cricketMatchState_2', 'cricketMatchState_3', 'cricketMatchState_4'];
+  keys.forEach((k, idx) => {
+    try {
+      const raw = localStorage.getItem(k);
+      if (!raw) return;
+      const m = JSON.parse(raw);
+      if (m && m.status && m.status !== 'Setup' && m.status !== 'Finished') {
+        liveMatches.push({ key: k, data: m, channel: idx + 1 });
+      }
+    } catch(e) {}
+  });
+
+  const selectedChannel = sessionStorage.getItem('viewer_match_channel');
+
+  if (liveMatches.length > 1 && !selectedChannel) {
+    // Show match picker
+    showMatchSelector(liveMatches);
+    return true;
+  } else if (liveMatches.length === 1 && !selectedChannel) {
+    // Only one match — go straight in, set channel
+    sessionStorage.setItem('viewer_match_channel', liveMatches[0].key);
+    return false;
+  } else if (selectedChannel) {
+    // Load from selected channel
+    return false;
+  }
+  return false;
+}
+
+function showMatchSelector(matches) {
+  const overlay = document.getElementById('multi-match-overlay');
+  const cards = document.getElementById('mm-match-cards');
+  document.getElementById('mm-count-label').textContent = matches.length + ' MATCHES LIVE';
+
+  cards.innerHTML = matches.map((m, i) => {
+    const t1 = m.data.team1 || {}; const t2 = m.data.team2 || {};
+    const evName = m.data.matchName || m.data.eventName || '';
+    return `
+    <div onclick="selectMatch('${m.key}')" style="background:var(--card);border:1.5px solid rgba(255,64,96,0.3);border-radius:18px;padding:16px;cursor:pointer;transition:all .2s;box-shadow:0 4px 20px rgba(0,0,0,.3)" onmouseover="this.style.borderColor='rgba(255,64,96,0.7)'" onmouseout="this.style.borderColor='rgba(255,64,96,0.3)'">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <span style="font-size:9px;font-weight:800;letter-spacing:2px;color:var(--muted)">MATCH ${i+1}${evName ? ' · ' + evName : ''}</span>
+        <span style="display:flex;align-items:center;gap:4px;background:rgba(255,64,96,0.12);border:1px solid rgba(255,64,96,0.3);border-radius:20px;padding:2px 9px;font-size:8px;font-weight:800;color:#ff4060;letter-spacing:1.5px"><span style="width:5px;height:5px;border-radius:50%;background:#ff4060;animation:blink 1.2s infinite;display:inline-block"></span>LIVE</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;text-align:center">
+        <div style="flex:1">
+          <div style="font-size:26px">${t1.flag||'🏏'}</div>
+          <div style="font-family:'Bebas Neue';font-size:16px;letter-spacing:1px;margin:3px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t1.name||'Team 1'}</div>
+          <div style="font-family:'JetBrains Mono';font-size:20px;font-weight:700;color:var(--accent)">${t1.runs||0}/${t1.wickets||0}</div>
+          <div style="font-size:9px;color:var(--muted);font-weight:600">(${t1.overs||'0.0'} ov)</div>
+        </div>
+        <div style="text-align:center;min-width:36px">
+          <div style="font-family:'Bebas Neue';font-size:16px;color:var(--muted)">VS</div>
+          <div style="font-size:9px;font-weight:800;color:var(--accent2);letter-spacing:.5px">${m.data.format||'T20'}</div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:26px">${t2.flag||'🏏'}</div>
+          <div style="font-family:'Bebas Neue';font-size:16px;letter-spacing:1px;margin:3px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t2.name||'Team 2'}</div>
+          <div style="font-family:'JetBrains Mono';font-size:20px;font-weight:700;color:var(--text2)">${t2.runs||0}/${t2.wickets||0}</div>
+          <div style="font-size:9px;color:var(--muted);font-weight:600">${t2.balls>0?`(${t2.overs||'0.0'} ov)`:'Yet to bat'}</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding:9px;background:rgba(0,229,118,0.08);border:1px solid rgba(0,229,118,0.2);border-radius:10px;text-align:center;font-size:12px;font-weight:800;color:var(--accent)">📺 Watch this match →</div>
+    </div>`;
+  }).join('');
+
+  overlay.style.display = 'block';
+}
+
+function selectMatch(channelKey) {
+  sessionStorage.setItem('viewer_match_channel', channelKey);
+  document.getElementById('multi-match-overlay').style.display = 'none';
+  // Load state from selected channel
+  try {
+    const raw = localStorage.getItem(channelKey);
+    if (raw) { S = JSON.parse(raw); render(); }
+  } catch(e) {}
+}
+
+function switchMatch(){
+  sessionStorage.removeItem('viewer_match_channel');
+  const keys = ['cricketMatchState','cricketMatchState_2','cricketMatchState_3','cricketMatchState_4'];
+  const live = keys.map(k=>{ try{ const d=JSON.parse(localStorage.getItem(k)||'null'); return d&&d.status&&d.status!=='Setup'?{key:k,data:d}:null; }catch{return null;} }).filter(Boolean);
+  if(live.length > 1){ showMatchSelector(live); }
+  else { alert('Only one match live right now.'); }
+}
+
+function updateSwitchBtn(){
+  const keys = ['cricketMatchState','cricketMatchState_2','cricketMatchState_3','cricketMatchState_4'];
+  const liveCount = keys.filter(k=>{ try{ const d=JSON.parse(localStorage.getItem(k)||'null'); return d&&d.status&&d.status!=='Setup'; }catch{return false;} }).length;
+  const btn = document.getElementById('switch-match-btn');
+  if(btn) btn.style.display = liveCount > 1 ? 'block' : 'none';
+}
+
+// Patch the localStorage load to use selected channel
+function getMatchChannel() {
+  return sessionStorage.getItem('viewer_match_channel') || 'cricketMatchState';
+}
+
+
+function connectWS() {
+  setConn('sync', 'Connecting...');
+  try {
+    ws = new WebSocket(WS_URL);
+    ws.onopen = () => setConn('live', 'Live');
+    ws.onmessage = e => {
+      try {
+        const data = JSON.parse(e.data);
+        const prevLen = S ? (S.commentary||[]).length : 0;
+        S = data;
+        if (S.commentary && S.commentary.length > prevLen && prevLen > 0) {
+          const latest = S.commentary[0];
+          if (latest) triggerToast(latest);
+        }
+        render();
+      } catch {}
+    };
+    ws.onclose = () => {
+      setConn('offline', 'Offline');
+      wsRetryTimer = setTimeout(connectWS, 3000);
+    };
+    ws.onerror = () => ws.close();
+  } catch {
+    setConn('offline', 'No Server');
+    // Fallback to localStorage
+    wsRetryTimer = setTimeout(connectWS, 5000);
+  }
+}
+
+function setConn(state, text) {
+  const dot = document.getElementById('conn-dot');
+  const txt = document.getElementById('conn-text');
+  dot.className = `conn-dot ${state}`;
+  txt.textContent = text;
+}
+
+// Check for multi-match on load
+window.addEventListener('DOMContentLoaded', () => {
+  checkMultiMatch();
+});
+
+// Fallback localStorage poll
+function lsPoll() {
+  updateSwitchBtn();
+  try {
+    const raw = localStorage.getItem(getMatchChannel());
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    const prevLen = S ? (S.commentary||[]).length : 0;
+    S = data;
+    if (S.commentary && S.commentary.length > prevLen && prevLen > 0) {
+      triggerToast(S.commentary[0]);
+    }
+    render();
+    setConn('sync', 'Local Sync');
+  } catch {}
+}
+setInterval(lsPoll, 3000);
+
+// ═══════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════
+function render() {
+  if (!S) return;
+  const ct = S.innings === 1 ? S.team1 : S.team2;
+  const bt = S.innings === 1 ? S.team2 : S.team1;
+
+  // Match info
+  setText('sb-match-type', S.matchType || 'T20');
+  setText('sb-match-name', S.matchName || '—');
+  setText('sb-venue', '📍 ' + (S.venue || '—'));
+  setText('sb-innings', S.innings === 2 ? '2nd Innings' : '1st Innings');
+  setText('match-status', S.status || '—');
+
+  // Team 1
+  setFlag('t1-flag', S.team1.flag, S.team1.flagIsImage);
+  setText('t1-name', S.team1.name || '—');
+  setText('t1-score', `${S.team1.runs || 0}/${S.team1.wickets || 0}`);
+  setText('t1-overs', `(${S.team1.overs || '0.0'} ov)`);
+  const crr1 = (S.team1.balls||0) > 0 ? ((S.team1.runs / S.team1.balls) * 6).toFixed(2) : '0.00';
+  setText('t1-rr', `CRR: ${crr1}`);
+
+  // Team 2
+  setFlag('t2-flag', S.team2.flag, S.team2.flagIsImage);
+  setText('t2-name', S.team2.name || '—');
+  if (S.innings >= 2) {
+    setText('t2-score', `${S.team2.runs || 0}/${S.team2.wickets || 0}`);
+    setText('t2-overs', `(${S.team2.overs || '0.0'} ov)`);
+    const crr2 = (S.team2.balls||0) > 0 ? ((S.team2.runs / S.team2.balls) * 6).toFixed(2) : '0.00';
+    setText('t2-rr', `CRR: ${crr2}`);
+  } else {
+    setText('t2-score', '—');
+    setText('t2-overs', 'Yet to bat');
+    setText('t2-rr', '');
+  }
+
+  // Batting indicator
+  document.getElementById('t1-block').className = 'team-block' + (S.innings===1?' batting':'');
+  document.getElementById('t2-block').className = 'team-block' + (S.innings===2?' batting':'');
+
+  // CRR - use current batting team's CRR
+  const currentCrr = S.innings === 2 ? (S.team2.balls > 0 ? ((S.team2.runs / S.team2.balls) * 6).toFixed(2) : '0.00') : crr1;
+  setText('crr', currentCrr);
+  setText('last5', S.last5Runs ? S.last5Runs + '/ov' : '—');
+  // Projected score
+  const projEl = document.getElementById('projected');
+  if (projEl) {
+    const inn = S.innings === 1 ? S.team1 : S.team2;
+    const overs = inn?.overs || 0; const runs = inn?.runs || 0;
+    const totalOv = S.overs || 20;
+    if (overs > 2 && totalOv > 0) {
+      const proj = Math.round((runs / overs) * totalOv);
+      projEl.textContent = proj + '';
+    } else { projEl.textContent = '—'; }
+  }
+
+  // Target
+  if (S.innings === 2 && S.target) {
+    document.getElementById('target-strip').style.display = 'flex';
+    setText('t-target', S.target);
+    const need = Math.max(0, S.target - (S.team2.runs||0));
+    const bLeft = Math.max(0, (S.maxOvers||20)*6 - (S.team2.balls||0));
+    const rrr = bLeft > 0 ? ((need/bLeft)*6).toFixed(2) : '—';
+    setText('t-needed', need);
+    setText('t-balls', bLeft);
+    setText('t-rrr', rrr);
+  }
+
+  // This over
+  renderThisOver();
+
+  // Batting
+  renderBatters();
+
+  // Bowling
+  renderBowler();
+
+  // Commentary
+  renderCommentary();
+
+  // Scorecard
+  renderScorecard();
+
+  // FOW
+  renderFOW();
+
+
+  // Pulse card
+  if (S.totalFours !== undefined) setText('pulse-4s', S.totalFours);
+  if (S.totalSixes !== undefined) setText('pulse-6s', S.totalSixes);
+  setText('pulse-wkts', ct.wickets || 0);
+  setText('pulse-extras', S.extras || 0);
+  
+  // Achievements
+  const achRow = document.getElementById('achievement-row');
+  if (achRow) {
+    const chips = [];
+    if ((S.totalSixes || 0) >= 5) chips.push('🚀 5+ SIXES');
+    if ((S.totalFours || 0) >= 10) chips.push('🔵 10+ FOURS');
+    const batters = S.batters || [];
+    batters.forEach(b => {
+      if (b.runs >= 100) chips.push(`🌟 ${b.name} CENTURY`);
+      else if (b.runs >= 50) chips.push(`⭐ ${b.name} FIFTY`);
+    });
+    if ((S.bowler || {}).wickets >= 3) chips.push(`🎯 ${S.bowler.name} 3-FER`);
+    achRow.innerHTML = chips.map(c => `<div class="achievement-chip">${c}</div>`).join('');
+  }
+
+  // Fire pinned score to Android notification bar
+  firePinnedScoreNotif();
+  checkAndShowResult();
+  renderWagonWheel();
+  renderAllCharts();
+  // Update commentary count badge
+  if (S && S.commentary) {
+    const el = document.getElementById('comm-count-badge');
+    if (el) el.textContent = S.commentary.length + ' ball' + (S.commentary.length !== 1 ? 's' : '');
+  }
+  // Check latest ball for boundary graphic
+  if (S && S.commentary && S.commentary.length) {
+    const latest = S.commentary[0];
+    if (latest && (latest.ball === '4' || latest.ball === '6') && latest._shown !== true) {
+      latest._shown = true;
+      const runs = parseInt(latest.ball);
+      const bat = S.striker ? S.striker.name : '';
+      showBoundaryGraphic(runs, bat);
+    }
+  }
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+// Sets flag element: image URL or emoji text
+function setFlag(id, flagVal, isImage) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (isImage || (flagVal && flagVal.startsWith('data:'))) {
+    el.innerHTML = `<img src="${flagVal}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+  } else {
+    el.textContent = flagVal || '🏏';
+  }
+}
+
+function renderThisOver() {
+  const balls = S.currentOver || [];
+  const overNum = S.overNumber || 1;
+  setText('over-label', `🔴 Over ${overNum}`);
+
+  let overRuns = 0;
+  balls.forEach(b => {
+    if (b === 'W') return;
+    if (b === 'Wd' || b === 'Nb') { overRuns += 1; return; }
+    overRuns += parseInt(b) || 0;
+  });
+  setText('over-runs-badge', `${overRuns} run${overRuns !== 1 ? 's' : ''}`);
+
+  const track = document.getElementById('ball-track');
+  if (!balls.length) {
+    track.innerHTML = '<span style="color:var(--muted);font-size:12px;font-weight:600">Awaiting delivery...</span>';
+    return;
+  }
+  track.innerHTML = balls.map(b => {
+    let cls = 'b0';
+    if (b === 'W') cls = 'bW';
+    else if (b === 'Wd') cls = 'bWd';
+    else if (b === 'Nb') cls = 'bNb';
+    else if (b === 'By') cls = 'bBy';
+    else if (b === 'Lb') cls = 'bLb';
+    else if (b === '4') cls = 'b4';
+    else if (b === '6') cls = 'b6';
+    else if (['1','2','3','5'].includes(b)) cls = 'b1';
+    return `<div class="ball-chip ${cls}">${b}</div>`;
+  }).join('');
+}
+
+function renderBatters() {
+  const batters = S.batters || [];
+  const tbody = document.getElementById('bat-body');
+  if (!batters.length || batters[0].name === '—') {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Waiting for players...</td></tr>';
+    return;
+  }
+  tbody.innerHTML = batters.map(b => {
+    const sr = b.balls > 0 ? ((b.runs/b.balls)*100).toFixed(1) : '0.0';
+    const isStrike = b.onStrike;
+    return `<tr class="${isStrike ? 'on-strike' : ''}">
+      <td>${isStrike ? '<span class="striker-arrow">▶</span>' : ''}${b.name}</td>
+      <td style="font-weight:800;color:var(--text)">${b.runs}</td>
+      <td>${b.balls}</td>
+      <td>${b.fours || 0}</td>
+      <td>${b.sixes || 0}</td>
+      <td class="bat-sr">${sr}</td>
+    </tr>`;
+  }).join('');
+
+  // Partnership
+  const p = S.partnership || {runs:0, balls:0};
+  const ct = S.innings === 1 ? S.team1 : S.team2;
+  const pct = (ct.runs||0) > 0 ? Math.min(100, (p.runs/(ct.runs||1))*100) : 0;
+  setText('partnership-badge', `Partnership: ${p.runs}(${p.balls})`);
+  if (batters.length >= 2) {
+    setText('p-names', `${batters[0].name} & ${batters[1].name}`);
+  }
+  setText('p-runs', `${p.runs}(${p.balls})`);
+  const fill = document.getElementById('p-fill');
+  if (fill) fill.style.width = pct + '%';
+}
+
+function renderBowler() {
+  const bw = S.bowler || {};
+  setText('bowl-name', bw.name || '—');
+  setText('bowl-type', bw.type || '—');
+  setText('bowl-o', `${bw.overs||0}.${bw.balls||0}`);
+  setText('bowl-m', bw.maidens || 0);
+  setText('bowl-r', bw.runs || 0);
+  setText('bowl-w', bw.wickets || 0);
+  const totalB = (bw.overs||0)*6 + (bw.balls||0);
+  const econ = totalB > 0 ? ((bw.runs||0)/totalB*6).toFixed(2) : '0.00';
+  setText('econ-badge', `Economy: ${econ}`);
+}
+
+function renderCommentary() {
+  const comms = S.commentary || [];
+  const list = document.getElementById('comm-list');
+  if (!comms.length) return;
+  list.innerHTML = comms.slice(0, 30).map(c => {
+    let cls = 'b0';
+    const b = c.ball;
+    if (b === 'W') cls = 'bW';
+    else if (b === 'Wd') cls = 'bWd';
+    else if (b === 'Nb') cls = 'bNb';
+    else if (b === '6') cls = 'b6';
+    else if (b === '4') cls = 'b4';
+    else if (['1','2','3','5'].includes(b)) cls = 'b1';
+    const tc = b === 'W' ? ' comm-wicket' : b === '6' ? ' comm-six' : '';
+    return `<div class="comm-item">
+      <div class="comm-over">${c.over || '—'}</div>
+      <div class="comm-ball"><div class="ball-chip ${cls}" style="width:28px;height:28px;font-size:11px">${b}</div></div>
+      <div class="comm-text${tc}">${c.text}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderScorecard() {
+  const fb = S.fullBatters || [];
+  const bw = S.fullBowlers || [];
+  const ct = S.innings === 1 ? S.team1 : S.team2;
+
+  if (fb.length) {
+    document.getElementById('sc-bat-body').innerHTML = fb.map(b => {
+      const sr = b.balls > 0 ? ((b.runs/b.balls)*100).toFixed(1) : '0.0';
+      return `<tr>
+        <td style="font-weight:700">${b.name}${b.notOut ? '<span style="color:var(--accent)">*</span>' : ''}</td>
+        <td style="font-size:11px;color:var(--muted)">${b.howOut || 'not out'}</td>
+        <td>${b.runs}</td><td>${b.balls}</td><td>${b.fours||0}</td><td>${b.sixes||0}</td>
+        <td class="bat-sr">${sr}</td>
+      </tr>`;
+    }).join('') + `
+    <tr><td colspan="7" style="padding:6px 10px;font-size:11px;color:var(--muted)">
+      Extras: ${S.extras||0} (wd:${S.wides||0}, nb:${S.noballs||0}, b:${S.byes||0}, lb:${S.legbyes||0})
+    </td></tr>
+    <tr class="sc-total-row">
+      <td colspan="2" style="font-family:Bebas Neue;font-size:16px;letter-spacing:1px">TOTAL</td>
+      <td colspan="5">${ct.runs||0}/${ct.wickets||0} (${ct.overs||'0.0'} ov)</td>
+    </tr>`;
+  }
+
+  if (bw.length) {
+    document.getElementById('sc-bowl-body').innerHTML = bw.map(b => {
+      const tb = (b.overs||0)*6 + (b.balls||0);
+      const ec = tb > 0 ? ((b.runs||0)/tb*6).toFixed(2) : '0.00';
+      return `<tr>
+        <td style="font-weight:700">${b.name}</td>
+        <td>${b.overs||0}.${b.balls||0}</td>
+        <td>${b.maidens||0}</td>
+        <td>${b.runs||0}</td>
+        <td style="color:var(--danger);font-weight:800">${b.wickets||0}</td>
+        <td class="bat-sr">${ec}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+function renderFOW() {
+  const fow = S.fow || [];
+  const el = document.getElementById('fow-grid');
+  if (!fow.length) {
+    el.innerHTML = '<span style="color:var(--muted);font-size:13px;font-weight:600">No wickets yet</span>';
+    return;
+  }
+  el.innerHTML = fow.map(f => `<div class="fow-chip">
+    <div class="fow-score">${f.score}</div>
+    <div class="fow-player">${f.player} • ${f.over}</div>
+  </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+// TOASTS (in-app)
+// ═══════════════════════════════════════════════
+function triggerToast(comm) {
+  const stack = document.getElementById('toast-stack');
+  const t = document.createElement('div');
+  let cls = 'toast', ico = '🏏', title = 'Ball Update';
+  if (comm.ball === 'W') { cls += ' wicket'; ico = '🚨'; title = 'WICKET!'; }
+  else if (comm.ball === '6') { cls += ' six'; ico = '🚀'; title = 'SIX! Massive hit!'; }
+  else if (comm.ball === '4') { cls += ' four'; ico = '🔵'; title = 'FOUR!'; }
+  else if (comm.ball === 'Nb') { cls += ' noball'; ico = '⚠️'; title = 'No Ball!'; }
+  else if (comm.ball === 'Wd') { ico = '↔️'; title = 'Wide!'; }
+  t.className = cls;
+  t.innerHTML = `<div class="toast-ico">${ico}</div>
+    <div class="toast-body">
+      <div class="toast-title">${title}</div>
+      <div class="toast-msg">${comm.text.replace(/<[^>]+>/g,'')}</div>
+    </div>`;
+  stack.appendChild(t);
+  t.onclick = () => t.remove();
+  setTimeout(() => { t.style.opacity='0'; t.style.transform='translateY(10px)'; t.style.transition='all 0.3s'; setTimeout(()=>t.remove(),300); }, 4500);
+
+  // Also fire system notification if permitted
+  fireSystemNotif(title, comm.text.replace(/<[^>]+>/g,''));
+}
+
+// ═══════════════════════════════════════════════
+// SYSTEM NOTIFICATION (Android notification bar)
+// ═══════════════════════════════════════════════
+let _lastNotifScore = '';
+
+function requestNotifPermission() {
+  if (!('Notification' in window)) {
+    alert('Notifications are not supported in this browser.\nTip: Install CricLive as a PWA (Add to Home Screen) for full notification support.');
+    return;
+  }
+  Notification.requestPermission().then(perm => {
+    if (perm === 'granted') {
+      document.getElementById('notif-prompt').style.display = 'none';
+      localStorage.setItem('cricNotifEnabled', '1');
+      // Show confirmation notification
+      fireSystemNotif('🏏 CricLive Notifications ON', 'You will now receive live score updates in your notification bar!');
+    } else {
+      alert('Notification permission denied.\n\nTo enable:\nAndroid Chrome → tap ⋮ menu → Site Settings → Notifications → Allow');
+    }
+  });
+}
+
+function fireSystemNotif(title, body) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  // Use service worker notification so it appears in system bar even when app is in background
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.controller.postMessage({
+      type: 'SHOW_NOTIF',
+      title: title,
+      body: body,
+    });
+  } else {
+    // Fallback: direct Notification API
+    new Notification(title, {
+      body: body,
+      icon: '/manifest.json',
+      tag: 'criclive-live',
+      renotify: true,
+      silent: false,
+    });
+  }
+}
+
+// Send pinned score notification on every state update
+function firePinnedScoreNotif() {
+  if (!S || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const ct = S.innings === 1 ? S.team1 : S.team2;
+  const scoreText = `${ct.name || ''} ${ct.runs||0}/${ct.wickets||0} (${ct.overs||'0.0'})`;
+  if (scoreText === _lastNotifScore) return; // don't spam if unchanged
+  _lastNotifScore = scoreText;
+  const body = `${S.matchName || ''} • ${S.status || 'Live'}`;
+  // Use persistent notification via SW for pinned effect
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.controller.postMessage({
+      type: 'SHOW_NOTIF',
+      title: '🏏 ' + scoreText,
+      body: body,
+      tag: 'criclive-score-pin', // same tag = replaces (pinned behaviour)
+      renotify: false,
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════
+function switchTab(id, btn, _context) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  const card = document.querySelector('.tab-bar');
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+
+
+
+
+// ═══════════════════════════════════════════════════════
+//  BOUNDARY 3D BROADCAST GRAPHIC
+// ═══════════════════════════════════════════════════════
+let _boundaryTimer = null;
+
+function showBoundaryGraphic(runs, batsmanName) {
+  const canvas   = document.getElementById('boundary-canvas-el');
+  const badgeEl  = document.getElementById('boundary-badge-inline');
+  const cardBody = document.getElementById('boundary-card-body');
+  const cardBadge = document.getElementById('boundary-card-badge');
+
+  if (!canvas || !badgeEl) return;
+
+  const isSix = runs === 6;
+  const color  = isSix ? '#ffd700' : '#4da3ff';
+  const shadow = isSix ? 'rgba(255,215,0,0.5)' : 'rgba(77,163,255,0.5)';
+
+  // Update badge
+  if (cardBadge) cardBadge.textContent = isSix ? '🌟 SIX!' : '🔵 FOUR!';
+  badgeEl.innerHTML = `
+    <div class="boundary-num ${isSix?'six':'four'}">${runs}</div>
+    <div class="boundary-word ${isSix?'six':'four'}">${isSix?'SIX !':'FOUR !'}</div>
+    <div class="boundary-batsman">${batsmanName ? batsmanName.toUpperCase() : ''}</div>
+  `;
+  badgeEl.classList.remove('pop');
+  void badgeEl.offsetWidth;
+  badgeEl.classList.add('pop');
+
+  // Draw canvas
+  const W = (cardBody && cardBody.offsetWidth > 0) ? cardBody.offsetWidth : 360;
+  const H = 140;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Background gradient
+  const bg = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, W * 0.6);
+  bg.addColorStop(0, isSix ? 'rgba(40,25,0,0.9)' : 'rgba(0,10,35,0.9)');
+  bg.addColorStop(1, 'rgba(0,0,0,0.7)');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  if (isSix) {
+    drawBallArc(ctx, W, H, color, shadow, false);
+  } else {
+    drawBallRoll(ctx, W, H, color, shadow);
+  }
+}
+
+function drawBallArc(ctx, W, H, color, shadow, animate) {
+  // Static arc trajectory line (upward parabola)
+  const sx = W * 0.35, sy = H * 0.82;
+  const ex = W * 0.65, ey = H * 0.1;
+  const cpx = W * 0.5, cpy = -H * 0.1; // control point above screen
+
+  // Glow trail
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(sx, sy);
+  ctx.quadraticCurveTo(cpx, cpy, ex, ey);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.shadowColor = shadow;
+  ctx.shadowBlur = 28;
+  ctx.globalAlpha = 0.5;
+  ctx.stroke();
+
+  // Thinner inner glow
+  ctx.globalAlpha = 0.85;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.restore();
+
+  // Ball at apex
+  const ballX = W * 0.5, ballY = H * 0.12;
+  ctx.save();
+  const ballGrad = ctx.createRadialGradient(ballX - 4, ballY - 4, 2, ballX, ballY, 18);
+  ballGrad.addColorStop(0, '#fff');
+  ballGrad.addColorStop(0.3, color);
+  ballGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.beginPath(); ctx.arc(ballX, ballY, 18, 0, Math.PI*2);
+  ctx.fillStyle = ballGrad;
+  ctx.shadowColor = shadow; ctx.shadowBlur = 40;
+  ctx.fill();
+  ctx.restore();
+
+  // Stands silhouette (crowd) at top
+  drawCrowd(ctx, W, H, color);
+
+  // Ground line at bottom
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.88); ctx.lineTo(W, H * 0.88);
+  ctx.strokeStyle = `rgba(${color === '#ffd700' ? '255,215,0' : '77,163,255'},0.25)`;
+  ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+
+  // Sparkle dots along arc
+  for (let t = 0.1; t < 1; t += 0.18) {
+    const bx = (1-t)*(1-t)*sx + 2*(1-t)*t*cpx + t*t*ex;
+    const by = (1-t)*(1-t)*sy + 2*(1-t)*t*cpy + t*t*ey;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(bx, by, 3 + (1-t)*3, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.globalAlpha = 0.7 * (1-t);
+    ctx.shadowColor = shadow; ctx.shadowBlur = 12;
+    ctx.fill(); ctx.restore();
+  }
+}
+
+function drawBallRoll(ctx, W, H, color, shadow) {
+  const groundY = H * 0.78;
+
+  // Ground / outfield
+  const gGrad = ctx.createLinearGradient(0, groundY, 0, H);
+  gGrad.addColorStop(0, 'rgba(20,80,30,0.35)');
+  gGrad.addColorStop(1, 'rgba(10,40,15,0.6)');
+  ctx.fillStyle = gGrad; ctx.fillRect(0, groundY, W, H - groundY);
+
+  // Boundary rope at right
+  ctx.save();
+  ctx.beginPath(); ctx.arc(W - 20, groundY + 10, 8, 0, Math.PI*2);
+  ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.6; ctx.fill(); ctx.restore();
+
+  // Ball trajectory: straight line with bounce marks
+  const startX = W * 0.05, endX = W * 0.95, ballY = groundY - 10;
+  // Motion blur trail
+  for (let i = 0; i < 5; i++) {
+    const tx = startX + (endX - startX) * (i / 5);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(tx, ballY, 10 - i*1.5, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.globalAlpha = 0.06 * (5 - i);
+    ctx.shadowColor = shadow; ctx.shadowBlur = 15;
+    ctx.fill(); ctx.restore();
+  }
+
+  // Main ball at boundary end
+  const bx = W * 0.88;
+  const ballGrad = ctx.createRadialGradient(bx - 5, ballY - 5, 2, bx, ballY, 16);
+  ballGrad.addColorStop(0, '#fff');
+  ballGrad.addColorStop(0.35, color);
+  ballGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.save();
+  ctx.beginPath(); ctx.arc(bx, ballY, 16, 0, Math.PI*2);
+  ctx.fillStyle = ballGrad;
+  ctx.shadowColor = shadow; ctx.shadowBlur = 32;
+  ctx.fill();
+  // Seam
+  ctx.beginPath(); ctx.arc(bx, ballY, 14, -0.3, 0.3);
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+
+  // Bounce marks on ground
+  [0.2, 0.45, 0.68].forEach(t => {
+    const bx2 = startX + (endX - startX) * t;
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(bx2, groundY + 2, 8, 3, 0, 0, Math.PI*2);
+    ctx.fillStyle = color; ctx.globalAlpha = 0.22;
+    ctx.fill(); ctx.restore();
+  });
+
+  // Rope flash
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(W * 0.94, groundY - 30); ctx.lineTo(W * 0.94, H);
+  ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.globalAlpha = 0.5;
+  ctx.shadowColor = shadow; ctx.shadowBlur = 20; ctx.stroke(); ctx.restore();
+}
+
+function drawCrowd(ctx, W, H, color) {
+  // Simple crowd silhouette at top
+  ctx.save();
+  ctx.globalAlpha = 0.15;
+  ctx.fillStyle = color;
+  for (let x = 0; x < W; x += 18) {
+    const h = 20 + Math.sin(x * 0.3) * 8 + Math.random() * 10;
+    ctx.beginPath();
+    ctx.arc(x + 9, H * 0.06, 7, Math.PI, 0);
+    ctx.rect(x + 4, H * 0.06, 10, h);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ═══════════════════════════════════════════════════════
+//  BROADCAST CHARTS
+// ═══════════════════════════════════════════════════════
+
+// ── Shared ECharts theme ──────────────────────────────
+const ECHARTS_THEME = {
+  backgroundColor: 'transparent',
+  textStyle: { fontFamily: 'Nunito, sans-serif', color: '#9aa0ab' },
+  grid: { left: 36, right: 10, top: 10, bottom: 28 },
+};
+
+function isDark() { return document.documentElement.getAttribute('data-theme') !== 'light'; }
+function chartColor(hex, alpha) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+// ── Manhattan chart ────────────────────────────────────
+let _manhattanChart = null, _tabManhattanChart = null;
+
+function renderManhattan() {
+  if (!S) return;
+  const history = S.overHistory || [];
+  if (!history.length) {
+    document.getElementById('manhattan-card').style.display = 'none';
+    return;
+  }
+  document.getElementById('manhattan-card').style.display = 'block';
+
+  const inn1 = history.filter(o => o.innings === 1);
+  const inn2 = history.filter(o => o.innings === 2);
+  const maxOver = Math.max(...history.map(o => o.over), 1);
+  const labels = Array.from({length: maxOver}, (_, i) => `Ov ${i+1}`);
+  const data1 = labels.map((_, i) => { const o = inn1.find(x => x.over === i+1); return o ? o.runs : null; });
+  const data2 = labels.map((_, i) => { const o = inn2.find(x => x.over === i+1); return o ? o.runs : null; });
+
+  const opt = {
+    ...ECHARTS_THEME,
+    tooltip: { trigger: 'axis', backgroundColor: 'rgba(20,24,30,0.92)', borderColor: 'rgba(255,255,255,0.1)', textStyle: { color: '#fff', fontSize: 11 } },
+    xAxis: { type: 'category', data: labels, axisLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } }, axisTick: { show: false }, axisLabel: { color: '#9aa0ab', fontSize: 9 } },
+    yAxis: { type: 'value', axisLine: { show: false }, splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } }, axisLabel: { color: '#9aa0ab', fontSize: 9 } },
+    series: [
+      { name: S.team1?.name || 'Team 1', type: 'bar', data: data1, barMaxWidth: 20,
+        itemStyle: { color: { type:'linear', x:0,y:0,x2:0,y2:1, colorStops: [{offset:0,color:'#00e576'},{offset:1,color:'rgba(0,229,118,0.2)'}] }, borderRadius: [4,4,0,0] },
+        emphasis: { itemStyle: { color: '#00ff88' } } },
+      { name: S.team2?.name || 'Team 2', type: 'bar', data: data2, barMaxWidth: 20,
+        itemStyle: { color: { type:'linear', x:0,y:0,x2:0,y2:1, colorStops: [{offset:0,color:'#4da3ff'},{offset:1,color:'rgba(77,163,255,0.2)'}] }, borderRadius: [4,4,0,0] },
+        emphasis: { itemStyle: { color: '#6ab8ff' } } },
+    ]
+  };
+
+  ['manhattan-chart', 'tab-manhattan'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!_manhattanChart || _manhattanChart._dom !== el) {
+      const ec = echarts.init(el, null, { renderer: 'canvas' });
+      if (id === 'manhattan-chart') _manhattanChart = ec;
+      else _tabManhattanChart = ec;
+    }
+    const chart = id === 'manhattan-chart' ? _manhattanChart : _tabManhattanChart;
+    chart.setOption(opt, true);
+  });
+}
+
+// ── Worm chart ─────────────────────────────────────────
+let _wormChart = null, _tabWormChart = null;
+
+function renderWorm() {
+  if (!S) return;
+  const history = S.overHistory || [];
+  if (history.length < 2) { document.getElementById('worm-card').style.display = 'none'; return; }
+  document.getElementById('worm-card').style.display = 'block';
+
+  const inn1 = history.filter(o => o.innings === 1).sort((a,b)=>a.over-b.over);
+  const inn2 = history.filter(o => o.innings === 2).sort((a,b)=>a.over-b.over);
+
+  // Cumulative
+  function cumulative(arr) {
+    let sum = 0;
+    return arr.map(o => { sum += o.runs; return [o.over, sum]; });
+  }
+  const worm1 = [[0,0], ...cumulative(inn1)];
+  const worm2 = [[0,0], ...cumulative(inn2)];
+
+  const opt = {
+    ...ECHARTS_THEME,
+    tooltip: { trigger: 'axis', backgroundColor: 'rgba(20,24,30,0.92)', borderColor: 'rgba(255,255,255,0.1)', textStyle: { color: '#fff', fontSize: 11 } },
+    legend: { top: 0, right: 0, textStyle: { color: '#9aa0ab', fontSize: 10 }, itemWidth: 12, itemHeight: 6 },
+    grid: { left: 36, right: 10, top: 24, bottom: 28 },
+    xAxis: { type: 'value', name: 'Over', nameTextStyle: { color: '#9aa0ab', fontSize: 9 }, axisLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } }, axisLabel: { color: '#9aa0ab', fontSize: 9 }, splitLine: { lineStyle: { color: 'rgba(255,255,255,0.05)' } } },
+    yAxis: { type: 'value', name: 'Runs', nameTextStyle: { color: '#9aa0ab', fontSize: 9 }, axisLine: { show: false }, splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } }, axisLabel: { color: '#9aa0ab', fontSize: 9 } },
+    series: [
+      { name: S.team1?.name || 'Team 1', type: 'line', data: worm1, smooth: 0.3, symbol: 'none',
+        lineStyle: { width: 2.5, color: '#00e576', shadowColor: '#00e576', shadowBlur: 8 },
+        areaStyle: { color: { type:'linear', x:0,y:0,x2:0,y2:1, colorStops: [{offset:0,color:'rgba(0,229,118,0.2)'},{offset:1,color:'rgba(0,229,118,0)'}] } } },
+      { name: S.team2?.name || 'Team 2', type: 'line', data: worm2, smooth: 0.3, symbol: 'none',
+        lineStyle: { width: 2.5, color: '#4da3ff', shadowColor: '#4da3ff', shadowBlur: 8 },
+        areaStyle: { color: { type:'linear', x:0,y:0,x2:0,y2:1, colorStops: [{offset:0,color:'rgba(77,163,255,0.18)'},{offset:1,color:'rgba(77,163,255,0)'}] } } },
+    ]
+  };
+
+  ['worm-chart', 'tab-worm'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const ec = echarts.init(el, null, { renderer: 'canvas' });
+    ec.setOption(opt, true);
+  });
+}
+
+// ── Win Predictor ring ─────────────────────────────────
+function renderWinPredictor() {
+  if (!S || S.innings !== 2 || !S.target) {
+    document.getElementById('win-predictor-card').style.display = 'none';
+    return;
+  }
+  document.getElementById('win-predictor-card').style.display = 'block';
+
+  const t2 = S.team2;
+  const needed = S.target - t2.runs;
+  const ballsLeft = (S.maxOvers * 6) - t2.balls;
+  const rrr = ballsLeft > 0 ? ((needed / ballsLeft) * 6).toFixed(2) : '—';
+  const pct = S.winPct || 50;
+  const chasing = S.team2.name;
+
+  setText('wp-target', S.target);
+  setText('wp-need', Math.max(0, needed));
+  setText('wp-rrr', rrr);
+  setText('wp-balls', Math.max(0, ballsLeft));
+
+  const color = pct >= 60 ? '#00e576' : pct <= 40 ? '#ff4060' : '#ffd700';
+  setText('win-pct-val', pct + '%');
+  document.getElementById('win-pct-val').style.color = color;
+  setText('win-pct-team', chasing);
+
+  // Draw ring canvas
+  const canvas = document.getElementById('win-ring-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx = 50, cy = 50, r = 38;
+  ctx.clearRect(0, 0, 100, 100);
+  // Track
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 8; ctx.stroke();
+  // Fill
+  const angle = ((pct / 100) * Math.PI * 2) - Math.PI / 2;
+  ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, angle);
+  ctx.strokeStyle = color; ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  ctx.shadowColor = color; ctx.shadowBlur = 12;
+  ctx.stroke();
+}
+
+// ── Partnership donut ──────────────────────────────────
+function renderPartnershipDonut() {
+  if (!S || !S.striker || !S.nonStriker) return;
+  const p = S.partnership || { runs: 0, balls: 0 };
+  const sRuns = S.striker.runs || 0;
+  const nRuns = S.nonStriker.runs || 0;
+  const total = sRuns + nRuns || 1;
+
+  setText('partner-total-badge', `${p.runs} runs (${p.balls} balls)`);
+  setText('partner-striker-nm', S.striker.name || '—');
+  setText('partner-ns-nm', S.nonStriker.name || '—');
+  setText('partner-striker-runs', sRuns);
+  setText('partner-ns-runs', nRuns);
+
+  const sPct = (sRuns / total * 100).toFixed(0);
+  const nPct = (nRuns / total * 100).toFixed(0);
+  document.getElementById('partner-striker-bar').style.width = sPct + '%';
+  document.getElementById('partner-ns-bar').style.width = nPct + '%';
+
+  // Donut canvas
+  const canvas = document.getElementById('partner-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx = 40, cy = 40, r = 32, lw = 10;
+  ctx.clearRect(0, 0, 80, 80);
+  const sAngle = (sRuns / total) * Math.PI * 2;
+  // Striker arc
+  ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + sAngle);
+  ctx.strokeStyle = '#00e576'; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  ctx.shadowColor = '#00e576'; ctx.shadowBlur = 8; ctx.stroke();
+  // Non-striker arc
+  ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI/2 + sAngle, -Math.PI/2 + Math.PI*2);
+  ctx.strokeStyle = '#ffd700'; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  ctx.shadowColor = '#ffd700'; ctx.shadowBlur = 8; ctx.stroke();
+  // Total in center
+  ctx.shadowBlur = 0;
+  ctx.font = 'bold 14px JetBrains Mono, monospace';
+  ctx.fillStyle = isDark() ? '#fff' : '#111';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(p.runs, cx, cy);
+}
+
+
+// ── Document Picture-in-Picture ──────────────────────
+async function openPiP() {
+  if (!window.documentPictureInPicture) {
+    alert('Picture-in-Picture is not supported in this browser.\nTry Chrome 116+ on desktop.');
+    return;
+  }
+  try {
+    const btn = document.getElementById('pip-btn');
+    const pipWindow = await window.documentPictureInPicture.requestWindow({ width: 300, height: 180 });
+
+    // Clone current score strip into PiP window
+    const scoreEl = document.getElementById('live-score-display') || document.querySelector('.score-strip');
+    const css = [...document.styleSheets].map(s => {
+      try { return [...s.cssRules].map(r => r.cssText).join('\n'); } catch { return ''; }
+    }).join('\n');
+
+    const style = pipWindow.document.createElement('style');
+    style.textContent = css + `
+      body { background: #0d1117; color: #fff; font-family: 'Nunito', sans-serif;
+             display:flex; align-items:center; justify-content:center; margin:0; padding:12px;
+             font-size: 14px; }
+      #pip-score { text-align:center; }
+      .pip-team { font-size:28px; font-weight:900; font-family:'Bebas Neue',sans-serif; letter-spacing:2px; }
+      .pip-score { font-size:42px; font-weight:700; font-family:'JetBrains Mono',monospace; }
+      .pip-over  { font-size:13px; color:#9aa0ab; margin-top:4px; }
+      .pip-vs    { font-size:11px; color:#9aa0ab; margin: 4px 0; }
+    `;
+    pipWindow.document.head.appendChild(style);
+
+    // Link fonts
+    const fontLink = pipWindow.document.createElement('link');
+    fontLink.rel = 'stylesheet';
+    fontLink.href = 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@700;900&family=JetBrains+Mono:wght@700&display=swap';
+    pipWindow.document.head.appendChild(fontLink);
+
+    const div = pipWindow.document.createElement('div');
+    div.id = 'pip-score';
+    pipWindow.document.body.appendChild(div);
+
+    btn.classList.add('active');
+    btn.textContent = '🟢 Live PiP';
+
+    // Live update loop
+    function updatePiP() {
+      if (!S || !div.isConnected) return;
+      const t1 = S.team1 || {}, t2 = S.team2 || {};
+      const bat = S.innings === 2 ? t2 : t1;
+      div.innerHTML = `
+        <div class="pip-team">${bat.name || '—'}</div>
+        <div class="pip-score">${bat.runs || 0}/${bat.wickets || 0}</div>
+        <div class="pip-over">${bat.overs || '0.0'} ov</div>
+        ${S.innings === 2 && S.target ? `<div class="pip-vs">Need ${S.target - (bat.runs||0)} from ${(S.maxOvers*6)-(bat.balls||0)} balls</div>` : ''}
+        <div class="pip-vs">${t1.name} ${t1.runs}/${t1.wickets} • ${t2.name} ${t2.runs}/${t2.wickets}</div>
+      `;
+    }
+
+    const pipInterval = setInterval(updatePiP, 1500);
+    updatePiP();
+
+    pipWindow.addEventListener('pagehide', () => {
+      clearInterval(pipInterval);
+      btn.classList.remove('active');
+      btn.innerHTML = '🪟 Pop-out Score';
+    });
+
+  } catch (err) {
+    console.warn('PiP failed:', err);
+  }
+}
+
+// ── Master render call ─────────────────────────────────
+function renderAllCharts() {
+  renderManhattan();
+  renderWorm();
+  renderWinPredictor();
+  renderPartnershipDonut();
+}
+
+// Resize charts on orientation change
+window.addEventListener('resize', () => {
+  if (_manhattanChart) _manhattanChart.resize();
+  if (_wormChart) _wormChart.resize();
+  if (_tabManhattanChart) _tabManhattanChart.resize();
+});
+
+// ═══════════════════════════════════════════════════════
+//  WAGON WHEEL VIEWER
+// ═══════════════════════════════════════════════════════
+let _wwFilter = 'all';
+
+function wwFilter(type) {
+  _wwFilter = type;
+  ['all','4','6'].forEach(t => {
+    const btn = document.getElementById('wwf-' + t);
+    if (!btn) return;
+    btn.className = 'ww-filter-btn' + (t === type ? (' active-' + (t==='all'?'all':t)) : '');
+  });
+  renderWagonWheel();
+  renderAllCharts();
+}
+
+function renderWagonWheel() {
+  if (!S) return;
+  const allShots = S.shotZones || [];
+  if (!allShots.length) {
+    document.getElementById('ww-viewer-section').style.display = 'none';
+    return;
+  }
+  document.getElementById('ww-viewer-section').style.display = 'block';
+
+  const shots = allShots.filter(s => {
+    if (_wwFilter === '4') return s.runs === 4;
+    if (_wwFilter === '6') return s.runs === 6;
+    return true;
+  });
+
+  const fours = allShots.filter(s => s.runs === 4).length;
+  const sixes = allShots.filter(s => s.runs === 6).length;
+
+  setText('ww-total-badge', allShots.length + ' shot' + (allShots.length!==1?'s':''));
+  setText('ww-v-fours', fours);
+  setText('ww-v-sixes', sixes);
+
+  // Draw main canvas
+  drawViewerField('ww-viewer-canvas', shots, 300);
+  // Draw tab canvas
+  drawViewerField('ww-tab-canvas', shots, 280);
+
+  // Zone breakdown
+  const zoneCounts = {};
+  shots.forEach(s => {
+    if (s.zone) zoneCounts[s.zone] = (zoneCounts[s.zone]||0) + 1;
+  });
+  const maxCount = Math.max(1, ...Object.values(zoneCounts));
+  const zoneEl = document.getElementById('ww-zone-list');
+  if (zoneEl) {
+    const sorted = Object.entries(zoneCounts).sort((a,b) => b[1]-a[1]);
+    if (sorted.length) {
+      zoneEl.innerHTML = '<div style="font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Zone Breakdown</div>' +
+        sorted.map(([zone, count]) => {
+          const pct = (count/maxCount*100).toFixed(0);
+          const col = shots.filter(s=>s.zone===zone).some(s=>s.runs===6) ? 'var(--gold)' : 'var(--accent3)';
+          return `<div class="ww-zone-row">
+            <div class="ww-zone-name">${zone}</div>
+            <div class="ww-zone-bar-wrap"><div class="ww-zone-bar" style="width:${pct}%;background:${col}"></div></div>
+            <div class="ww-zone-count">${count}</div>
+          </div>`;
+        }).join('');
+    } else {
+      zoneEl.innerHTML = '';
+    }
+  }
+
+  // Shot-by-shot list
+  const listEl = document.getElementById('ww-shot-detail-list');
+  if (listEl) {
+    if (shots.length) {
+      listEl.innerHTML = '<div style="font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:8px 0 6px">Shot by Shot</div>' +
+        shots.slice().reverse().map(s => {
+          const cls = s.runs === 6 ? 'ww-shot-chip-6' : 'ww-shot-chip-4';
+          const shotLabel = s.shot && s.shot !== 'Unknown' ? s.shot : '—';
+          return `<div class="ww-shot-item">
+            <div class="ww-shot-chip-sm ${cls}">${s.runs}</div>
+            <div style="flex:1">
+              <div style="font-weight:700;color:var(--text)">${s.batsman || '—'}</div>
+              <div style="color:var(--muted);font-size:11px">${shotLabel} · ${s.zone || '—'} · Over ${s.over||'—'}</div>
+            </div>
+          </div>`;
+        }).join('');
+    } else {
+      listEl.innerHTML = '<div class="ww-no-data">No shots match this filter.</div>';
+    }
+  }
+
+  // Tab canvas list
+  const tabList = document.getElementById('ww-tab-list');
+  if (tabList && !shots.length) {
+    tabList.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12px;font-weight:600;padding:8px">No boundary shots recorded yet.</div>';
+  } else if (tabList) {
+    tabList.innerHTML = '';
+  }
+}
+
+function drawViewerField(canvasId, shots, size) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const W = size, H = size, cx = W/2, cy = H/2, R = W/2 - 2;
+
+  ctx.clearRect(0,0,W,H);
+
+  // Field background
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2);
+  ctx.fillStyle = '#1a6b2a'; ctx.fill();
+
+  // 30-yard circle
+  ctx.beginPath(); ctx.arc(cx,cy,R*0.55,0,Math.PI*2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.setLineDash([5,5]); ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Boundary
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+
+  // Pitch
+  const pw = W*0.065, ph = H*0.27;
+  ctx.fillStyle = '#c8a96e';
+  ctx.fillRect(cx-pw/2, cy-ph/2, pw, ph);
+
+  // Batsman
+  ctx.font = `${W*0.075}px sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🏏', cx, cy);
+
+  ctx.restore();
+
+  // Shots
+  shots.forEach(s => {
+    const sx = s.x * W, sy = s.y * H;
+    const color = s.runs === 6 ? '#ffd700' : '#4da3ff';
+    const alpha = s.runs === 6 ? '0.7' : '0.65';
+
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(sx,sy);
+    ctx.strokeStyle = s.runs===6 ? `rgba(255,215,0,${alpha})` : `rgba(77,163,255,${alpha})`;
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = color; ctx.shadowBlur = 6;
+    ctx.stroke();
+
+    ctx.beginPath(); ctx.arc(sx,sy,6,0,Math.PI*2);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.restore();
+  });
+
+  // Legend
+  ctx.font = `bold 9px sans-serif`;
+  ctx.fillStyle = 'rgba(77,163,255,0.9)'; ctx.textAlign='left';
+  ctx.fillText('— 4', 8, H-18);
+  ctx.fillStyle = 'rgba(255,215,0,0.9)';
+  ctx.fillText('— 6', 8, H-7);
+}
+
+// Show result overlay when match completes
+function checkAndShowResult() {
+  if (!S || !S.status || S.status === 'In Progress' || S.status === 'Setup' || S.status === 'Innings Break') return;
+  
+  const overlay = document.getElementById('result-overlay');
+  if (overlay.dataset.shown === S.status) return; // already shown
+  overlay.dataset.shown = S.status;
+
+  // Result headline
+  const resultEl = document.getElementById('result-text');
+  if (resultEl) resultEl.textContent = S.status;
+
+  // End reason (custom note from scorer)
+  const reasonEl = document.getElementById('result-reason');
+  if (reasonEl) {
+    const comm = S.commentary || [];
+    const endComm = comm.find(c => c.ball === '0' && c.text && c.text.includes('MATCH ENDED:'));
+    if (endComm) {
+      reasonEl.textContent = endComm.text.replace('🏁 MATCH ENDED: ', '').replace('🏁 ', '');
+    } else reasonEl.textContent = '';
+  }
+
+  // Final scores
+  const scoresEl = document.getElementById('result-scores');
+  if (scoresEl && S.team1 && S.team2) {
+    const t1 = S.team1, t2 = S.team2;
+    const s1 = `${t1.name} ${t1.runs}/${t1.wickets} (${t1.overs} ov)`;
+    const s2 = t2.balls > 0 ? `${t2.name} ${t2.runs}/${t2.wickets} (${t2.overs} ov)` : `${t2.name} yet to bat`;
+    scoresEl.textContent = s1 + '   ·   ' + s2;
+  }
+
+  overlay.style.display = 'flex';
+}
+
+function showSection(name) {
+  // Hide all sections
+  ['live','commentary','scorecard','shots','charts'].forEach(s => {
+    const el = document.getElementById('sec-' + s);
+    if (el) el.classList.remove('active');
+    const btn = document.getElementById('bn-' + s);
+    if (btn) btn.classList.remove('on');
+  });
+  // Show target section
+  const target = document.getElementById('sec-' + name);
+  if (target) target.classList.add('active');
+  const btn = document.getElementById('bn-' + name);
+  if (btn) btn.classList.add('on');
+  // Scroll to top
+  window.scrollTo({top:0, behavior:'smooth'});
+  // Trigger chart resize for charts section
+  if (name === 'charts') {
+    setTimeout(() => {
+      ['manhattan-chart','worm-chart','tab-manhattan','tab-worm'].forEach(id => {
+        const c = document.getElementById(id);
+        if (c && window.echarts) {
+          try { window.echarts.getInstanceByDom(c)?.resize(); } catch(e) {}
+        }
+      });
+    }, 100);
+  }
+}
+
+function switchTab2(id, btn) {
+  // Tab switching for scorecard section tabs
+  const panes2 = ['tab-scorecard2','tab-fow2'];
+  panes2.forEach(p => { const el = document.getElementById(p); if(el) el.classList.remove('active'); });
+  if (btn) {
+    // Find sibling buttons
+    btn.closest('.tab-bar').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const pane = document.getElementById('tab-' + id);
+  if (pane) pane.classList.add('active');
+}
+connectWS();
+lsPoll();
+
+// Register service worker for PWA + background notifications
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    // Listen to SW messages (not needed here but good practice)
+  }).catch(() => {});
+}
+
+// Show notification prompt if not yet decided
+if ('Notification' in window) {
+  if (Notification.permission === 'default') {
+    // Show our styled prompt first
+    setTimeout(() => {
+      document.getElementById('notif-prompt').style.display = 'flex';
+    }, 2000);
+  }
+  // If already granted, just show pinned score silently
+}
+
+</script>
+</body>
+</html>
